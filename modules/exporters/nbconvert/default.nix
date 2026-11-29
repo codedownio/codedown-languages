@@ -56,7 +56,7 @@ symlinkJoin {
     meta = {
       name = "nbconvert-exporters";
       displayName = "nbconvert Exporter ${nbconvert.version}";
-      description = "CodeDown exporters for PDF, HTML, LaTeX, slides, etc.";
+      description = "Exporters for PDF, HTML, LaTeX, slides, etc.";
 
       # To separate these out in search results
       category = "Exporters";

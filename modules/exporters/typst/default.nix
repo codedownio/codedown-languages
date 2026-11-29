@@ -104,7 +104,7 @@ symlinkJoin {
     meta = {
       name = "codedown-exporter-typst";
       displayName = "Typst Exporter ${typst.version}";
-      description = "CodeDown exporter using Typst.";
+      description = "Exporters using Typst.";
 
       # To separate these out in search results
       category = "Exporters";

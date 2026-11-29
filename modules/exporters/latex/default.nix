@@ -77,7 +77,7 @@ symlinkJoin {
     meta = {
       name = "codedown-exporter-latex";
       displayName = "LaTeX Exporter (TeX Live ${texliveYear})";
-      description = "CodeDown exporter rendering LaTeX notebooks to PDF as you type.";
+      description = "Exporter rendering LaTeX notebooks to PDF.";
 
       # To separate these out in search results
       category = "Exporters";

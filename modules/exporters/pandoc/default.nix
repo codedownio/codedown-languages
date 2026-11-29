@@ -117,7 +117,7 @@ symlinkJoin {
     meta = {
       name = "codedown-exporter-pandoc";
       displayName = "Pandoc Exporter ${pandoc.version}";
-      description = "CodeDown exporters for PDF, HTML, LaTeX, slides, etc.";
+      description = "Exporters for PDF, HTML, LaTeX, slides, etc.";
 
       # To separate these out in search results
       category = "Exporters";
