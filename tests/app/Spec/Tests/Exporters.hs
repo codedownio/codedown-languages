@@ -58,7 +58,7 @@ tests = describe "Exporters" $ introduceJustBubblewrap $ do
       testExportServeLocate "latex-export-server" "input.tex" LanguageKind_LaTeX sampleLatexFile [] [("out.txt", "line one\n")] 3
 
   introduceNixEnvironment [] [typstConfig] [i|Exporters (typst)|] $ do
-    it "codedown-exporter-typst" $ testExportTypst "codedown-exporter-typst" "pdf"
+    it "codedown-exporter-typst-pdf" $ testExportTypst "codedown-exporter-typst-pdf" "pdf"
 
     it "typst-export-server renders live" $
       testExportServe "typst-export-server" "input.typ" (LanguageKind_Custom "typst") sampleTypstFile "pdf" [] []
