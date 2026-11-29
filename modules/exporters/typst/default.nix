@@ -61,7 +61,7 @@ let
   # Live exports run on the typst-export-server language server; the args are the one-shot form of
   # the same render
   mkTypstExporter = display_name: extension: {
-    name = "codedown-exporter-typst";
+    name = "codedown-exporter-typst-${extension}";
     inherit display_name;
     group = "Typst";
     inherit extension;
