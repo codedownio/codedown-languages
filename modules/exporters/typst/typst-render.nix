@@ -4,6 +4,7 @@
 
 , typstToUse
 , codedownPackagePath
+, ppi
 }:
 
 let
@@ -22,7 +23,8 @@ common.writeShellScriptBinWithAttrs {} "typst-render" ''
   extra=()
   output="$RENDER_OUTPUT"
   case "$RENDER_FORMAT" in
-    png|svg) output="$RENDER_PAGES/$RENDER_JOB-{0p}.$RENDER_FORMAT" ;;
+    png) output="$RENDER_PAGES/$RENDER_JOB-{0p}.png"; extra=(--ppi ${toString ppi}) ;;
+    svg) output="$RENDER_PAGES/$RENDER_JOB-{0p}.svg" ;;
     html) extra=(--features html) ;;
   esac
   deps="$RENDER_WORK/deps.mk"

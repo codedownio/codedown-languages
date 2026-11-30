@@ -118,6 +118,37 @@ sampleMdWords = [
   , "bullet", "ordered", "blockquoted", "Term", "defined", "Footnoted", "footnotetext", "header", "bodycell", "captioned"
   ]
 
+-- | A word of every kind of Typst markup, each written once
+sampleTypstWordsFile :: Text
+sampleTypstWordsFile =
+  [__i|= Heading
+
+       Plain *strong* _emphasized_ `inline` $x^2$ \#link("https://example.com")[linked] "quoted"
+
+       - bullet
+       + ordered
+       / Term: defined
+
+       \#quote[blockquoted]
+
+       Footnoted\#footnote[footnotetext] text.
+
+       \#table(columns: 2, [header], [cell], [bodycell], [more])
+
+       \#figure(rect(width: 1cm), caption: [captioned])
+
+       ```
+       codeblock
+       ```
+       |]
+
+-- | The words of 'sampleTypstWordsFile' to locate
+sampleTypstWords :: [Text]
+sampleTypstWords = [
+  "Heading", "Plain", "strong", "emphasized", "inline", "x^2", "linked", "quoted"
+  , "bullet", "ordered", "Term", "defined", "blockquoted", "Footnoted", "footnotetext", "header", "bodycell", "captioned", "codeblock"
+  ]
+
 -- | A one-pixel PNG
 tinyPng :: B.ByteString
 tinyPng = B.pack [

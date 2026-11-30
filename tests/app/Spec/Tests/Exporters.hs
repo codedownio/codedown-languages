@@ -63,6 +63,9 @@ tests = describe "Exporters" $ introduceJustBubblewrap $ do
     it "typst-export-server renders live" $
       testExportServe "typst-export-server" "input.typ" (LanguageKind_Custom "typst") sampleTypstFile "pdf" [] []
 
+    it "typst-export-server locates a word of every kind and back" $
+      testExportServeLocateWords "typst-export-server" "input.typ" (LanguageKind_Custom "typst") sampleTypstWordsFile [] [] sampleTypstWords
+
     forM_ ["svg", "png" :: Text] $ \format ->
       it [i|typst-export-server renders each page to its own #{format}|] $
         testExportServeFileNames "typst-export-server" "input.typ" (LanguageKind_Custom "typst") "Page one\n#pagebreak()\nPage two\n" format [] []

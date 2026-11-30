@@ -33,12 +33,25 @@ let
 
   exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
   exportServerVersion = import ../lsp-export-server/lsp-export-server-version.nix;
-  typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath; };
+  # PNG resolution, which typst-locate's answers for a PNG are in
+  ppi = 144;
+
+  typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath ppi; };
+
+  # Each query compiles the document again, so it must be the Typst that typst-render runs
+  typstLocateVersion = import ./typst-locate/typst-locate-version.nix;
+  typstLocateRelease = callPackage ./typst-locate/typst-locate.nix {};
+  typstLocate =
+    assert lib.assertMsg (typst.version == typstLocateVersion.typst)
+      "typst-locate ${typstLocateVersion.version} is built against Typst ${typstLocateVersion.typst}, not ${typst.version}";
+    common.writeShellScriptBinWithAttrs {} "typst-locate" ''
+      exec ${typstLocateRelease}/bin/typst-locate --package-path ${codedownPackagePath} --package-cache-path ${typstToUse}/lib/typst/packages --ppi ${toString ppi} "$@"
+    '';
 
   # The export server rendering through typst-render. `serve` is the language server behind live
   # exports; `render` compiles a file once (the exporter test uses it). Typst has no settle pass.
   wrapper = common.writeShellScriptBinWithAttrs {} "typst-export-server" ''
-    exec ${exportServer}/bin/lsp-export-server "$@" --render ${typstRender}/bin/typst-render
+    exec ${exportServer}/bin/lsp-export-server "$@" --render ${typstRender}/bin/typst-render --locate ${typstLocate}/bin/typst-locate
   '';
 
   languageServers = [
