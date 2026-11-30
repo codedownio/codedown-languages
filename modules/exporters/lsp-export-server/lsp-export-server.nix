@@ -7,28 +7,28 @@
 {
   # HASHES_START
   "aarch64-linux" = fetchzip {
-    name = "lsp-export-server-0.1.2.0";
+    name = "lsp-export-server-0.1.3.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.2.0/lsp-export-server-0.1.2.0-aarch64-linux.tar.gz";
-    hash = "sha256-azu2His6tv0BR/L7OeanXHaf9R3giGDXJ6HNG5rwfDs=";
+    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.3.0/lsp-export-server-0.1.3.0-aarch64-linux.tar.gz";
+    hash = "sha256-9K/7gejmC90POCrL20HtwmJMwWcF0ufh7hZWbid4L6Y=";
   };
   "x86_64-linux" = fetchzip {
-    name = "lsp-export-server-0.1.2.0";
+    name = "lsp-export-server-0.1.3.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.2.0/lsp-export-server-0.1.2.0-x86_64-linux.tar.gz";
-    hash = "sha256-Zuy2P9gWQecyDHZaGNFRwAvO/4S+dK/4qHmo1i03NhE=";
+    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.3.0/lsp-export-server-0.1.3.0-x86_64-linux.tar.gz";
+    hash = "sha256-48PUDe9Vs5Gx/cJCvtB3ywdYX54VDe4D1Fup/uZHHSY=";
   };
   "x86_64-darwin" = fetchzip {
-    name = "lsp-export-server-0.1.2.0";
+    name = "lsp-export-server-0.1.3.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.2.0/lsp-export-server-0.1.2.0-x86_64-darwin.tar.gz";
-    hash = "sha256-vKzp3yMKXXX6JR2/ulhcCNiXa8end58TnCj7OWSHfCE=";
+    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.3.0/lsp-export-server-0.1.3.0-x86_64-darwin.tar.gz";
+    hash = "sha256-LEI4HAoNvEQ8UVSSugPnf+kwa7DqkE4to501u19qh5M=";
   };
   "aarch64-darwin" = fetchzip {
-    name = "lsp-export-server-0.1.2.0";
+    name = "lsp-export-server-0.1.3.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.2.0/lsp-export-server-0.1.2.0-aarch64-darwin.tar.gz";
-    hash = "sha256-9PTYxBs/tbqJR5JA+rymwB1CGlLgQ39Rf/FQnpU/ZZQ=";
+    url = "https://github.com/codedownio/lsp-export-server/releases/download/v0.1.3.0/lsp-export-server-0.1.3.0-aarch64-darwin.tar.gz";
+    hash = "sha256-nI39zI8FLXRyyn8+yQy5SeQOxbSrh7p7EM56uwr26vw=";
   };
   # HASHES_END
 }.${stdenv.hostPlatform.system}
