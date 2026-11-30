@@ -63,6 +63,11 @@ tests = describe "Exporters" $ introduceJustBubblewrap $ do
     it "typst-export-server renders live" $
       testExportServe "typst-export-server" "input.typ" (LanguageKind_Custom "typst") sampleTypstFile "pdf" [] []
 
+    forM_ ["svg", "png" :: Text] $ \format ->
+      it [i|typst-export-server renders each page to its own #{format}|] $
+        testExportServeFileNames "typst-export-server" "input.typ" (LanguageKind_Custom "typst") "Page one\n#pagebreak()\nPage two\n" format [] []
+          [[i|input-1.#{format}|], [i|input-2.#{format}|]]
+
 
 testTexliveScheme :: Text -> LanguageSpec
 testTexliveScheme scheme = do

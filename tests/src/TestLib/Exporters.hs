@@ -335,13 +335,29 @@ readExporterInfoByName exportersYaml desired = do
 testExportServe :: (
   LspContext ctx m, HasNixEnvironment ctx
   ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> ExampleT ctx m ()
-testExportServe serverName filename languageKind code format options extraFiles = do
+testExportServe serverName filename languageKind code format options extraFiles =
+  firstServeOutputFiles serverName filename languageKind code format options extraFiles >>= \case
+    [] -> expectationFailure [i|Expected a render output with files|]
+    _ -> return ()
+
+-- | 'testExportServe', expecting the first output to hold exactly these files, in order
+testExportServeFileNames :: (
+  LspContext ctx m, HasNixEnvironment ctx
+  ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> [Text] -> ExampleT ctx m ()
+testExportServeFileNames serverName filename languageKind code format options extraFiles expected = do
+  files <- firstServeOutputFiles serverName filename languageKind code format options extraFiles
+  [name | A.Object (AKM.lookup "name" -> Just (A.String name)) <- files] `shouldBe` expected
+
+firstServeOutputFiles :: (
+  LspContext ctx m, HasNixEnvironment ctx
+  ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> ExampleT ctx m [A.Value]
+firstServeOutputFiles serverName filename languageKind code format options extraFiles = do
   sessionOptions <- lspSessionOptionsFor serverName filename languageKind code
   Helpers.withLspSession (sessionOptions { lspSessionOptionsExtraFiles = extraFiles }) $ \(LspSessionInfo {..}) -> do
     startRenderTask (getUri (filePathToUri (lspSessionInfoHomeDir </> lspSessionInfoFileName))) format options
 
     nextRenderOutput >>= \case
-      A.Object (AKM.lookup "files" -> Just (A.Array files)) | not (Prelude.null files) -> return ()
+      A.Object (AKM.lookup "files" -> Just (A.Array files)) -> return (F.toList files)
       x -> expectationFailure [i|Expected a render output with files, got: #{A.encode x}|]
 
 -- | Render to PDF, find where a zero-based line landed, and map a point in that box back to its
