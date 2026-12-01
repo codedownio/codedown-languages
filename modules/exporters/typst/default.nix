@@ -2,6 +2,7 @@
 , lib
 , pandoc
 , runCommand
+, runtimeShell
 , symlinkJoin
 , typst
 
@@ -31,14 +32,33 @@ let
 
   typstToUse = typst.withPackages (ps: (map (x: ps.${x}) packages));
 
-  exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
-  exportServerVersion = import ../lsp-export-server/lsp-export-server-version.nix;
-  typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath; };
+  exportServer = callPackage ../lsp-export-server {};
+  exportServerVersion = import ../lsp-export-server/version.nix;
+  # PNG resolution, which typst-locate's answers for a PNG are in
+  ppi = 144;
+
+  typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath ppi; };
+
+  # Each query compiles the document again, so it must be the Typst that typst-render runs
+  typstLocateRelease = callPackage ./typst-locate {};
+  typstLocate = runCommand "typst-locate" {} ''
+    built=$(${typstLocateRelease}/bin/typst-locate --typst-version)
+    [ "$built" = "${typst.version}" ] || {
+      echo "typst-locate is built against Typst $built, not ${typst.version}" >&2
+      exit 1
+    }
+    mkdir -p $out/bin
+    cat > $out/bin/typst-locate <<EOF
+    #!${runtimeShell}
+    exec ${typstLocateRelease}/bin/typst-locate --package-path ${codedownPackagePath} --package-cache-path ${typstToUse}/lib/typst/packages --ppi ${toString ppi} "\$@"
+    EOF
+    chmod +x $out/bin/typst-locate
+  '';
 
   # The export server rendering through typst-render. `serve` is the language server behind live
   # exports; `render` compiles a file once (the exporter test uses it). Typst has no settle pass.
   wrapper = common.writeShellScriptBinWithAttrs {} "typst-export-server" ''
-    exec ${exportServer}/bin/lsp-export-server "$@" --render ${typstRender}/bin/typst-render
+    exec ${exportServer}/bin/lsp-export-server "$@" --render ${typstRender}/bin/typst-render --locate ${typstLocate}/bin/typst-locate
   '';
 
   languageServers = [

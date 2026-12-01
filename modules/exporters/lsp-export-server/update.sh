@@ -4,7 +4,7 @@
 # Otherwise a failed prefetch reports success and leaves a placeholder hash behind.
 set -euo pipefail
 
-VERSION=$(nix eval --raw --expr 'import ./lsp-export-server-version.nix' --impure)
+VERSION=$(nix eval --raw --expr 'import ./version.nix' --impure)
 
 echo "Got version: $VERSION"
 
@@ -32,7 +32,7 @@ import sys
 
 input = sys.stdin.read()
 
-with open("./lsp-export-server.nix", 'r') as f:
+with open("./default.nix", 'r') as f:
   lines = f.readlines()
 
 start_index = indexOf(map(lambda x: "HASHES_START" in x, lines), True)
@@ -40,7 +40,7 @@ end_index = indexOf(map(lambda x: "HASHES_END" in x, lines), True)
 
 new_lines = lines[:start_index + 1] + [input] + lines[end_index:]
 
-with open("./lsp-export-server.nix", 'w') as f:
+with open("./default.nix", 'w') as f:
   f.writelines(new_lines)
 END
 )

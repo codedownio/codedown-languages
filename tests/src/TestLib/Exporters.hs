@@ -118,6 +118,37 @@ sampleMdWords = [
   , "bullet", "ordered", "blockquoted", "Term", "defined", "Footnoted", "footnotetext", "header", "bodycell", "captioned"
   ]
 
+-- | A word of every kind of Typst markup, each written once
+sampleTypstWordsFile :: Text
+sampleTypstWordsFile =
+  [__i|= Heading
+
+       Plain *strong* _emphasized_ `inline` $x^2$ \#link("https://example.com")[linked] "quoted"
+
+       - bullet
+       + ordered
+       / Term: defined
+
+       \#quote[blockquoted]
+
+       Footnoted\#footnote[footnotetext] text.
+
+       \#table(columns: 2, [header], [cell], [bodycell], [more])
+
+       \#figure(rect(width: 1cm), caption: [captioned])
+
+       ```
+       codeblock
+       ```
+       |]
+
+-- | The words of 'sampleTypstWordsFile' to locate
+sampleTypstWords :: [Text]
+sampleTypstWords = [
+  "Heading", "Plain", "strong", "emphasized", "inline", "x^2", "linked", "quoted"
+  , "bullet", "ordered", "Term", "defined", "blockquoted", "Footnoted", "footnotetext", "header", "bodycell", "captioned", "codeblock"
+  ]
+
 -- | A one-pixel PNG
 tinyPng :: B.ByteString
 tinyPng = B.pack [
@@ -335,13 +366,29 @@ readExporterInfoByName exportersYaml desired = do
 testExportServe :: (
   LspContext ctx m, HasNixEnvironment ctx
   ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> ExampleT ctx m ()
-testExportServe serverName filename languageKind code format options extraFiles = do
+testExportServe serverName filename languageKind code format options extraFiles =
+  firstServeOutputFiles serverName filename languageKind code format options extraFiles >>= \case
+    [] -> expectationFailure [i|Expected a render output with files|]
+    _ -> return ()
+
+-- | 'testExportServe', expecting the first output to hold exactly these files, in order
+testExportServeFileNames :: (
+  LspContext ctx m, HasNixEnvironment ctx
+  ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> [Text] -> ExampleT ctx m ()
+testExportServeFileNames serverName filename languageKind code format options extraFiles expected = do
+  files <- firstServeOutputFiles serverName filename languageKind code format options extraFiles
+  [name | A.Object (AKM.lookup "name" -> Just (A.String name)) <- files] `shouldBe` expected
+
+firstServeOutputFiles :: (
+  LspContext ctx m, HasNixEnvironment ctx
+  ) => Text -> FilePath -> LanguageKind -> Text -> Text -> [(Text, Text)] -> [(FilePath, B.ByteString)] -> ExampleT ctx m [A.Value]
+firstServeOutputFiles serverName filename languageKind code format options extraFiles = do
   sessionOptions <- lspSessionOptionsFor serverName filename languageKind code
   Helpers.withLspSession (sessionOptions { lspSessionOptionsExtraFiles = extraFiles }) $ \(LspSessionInfo {..}) -> do
     startRenderTask (getUri (filePathToUri (lspSessionInfoHomeDir </> lspSessionInfoFileName))) format options
 
     nextRenderOutput >>= \case
-      A.Object (AKM.lookup "files" -> Just (A.Array files)) | not (Prelude.null files) -> return ()
+      A.Object (AKM.lookup "files" -> Just (A.Array files)) -> return (F.toList files)
       x -> expectationFailure [i|Expected a render output with files, got: #{A.encode x}|]
 
 -- | Render to PDF, find where a zero-based line landed, and map a point in that box back to its
