@@ -28,6 +28,6 @@ extra-deps:
 
 - git: https://github.com/codedownio/lsp-test-helpers.git
   # workspace-configuration branch
-  commit: e05073c578f0cd50f6927e0a9a1b2384efd1a26b
+  commit: b0a22cf9812c2d78299c35353328fa44c5c65d59
 
 - ex-pool-0.2.1@sha256:c8249338ced27bc4d6395ad9c3069eec394fb111813d6ec736814d095f7e6a24,1293
