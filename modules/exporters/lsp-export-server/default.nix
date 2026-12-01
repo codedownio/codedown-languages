@@ -2,7 +2,7 @@
 , stdenv
 }:
 
-# The prebuilt binary from the GitHub release (codedownio/lsp-export-server); lsp-export-server-update.sh
+# The prebuilt binary from the GitHub release (codedownio/lsp-export-server); update.sh
 # regenerates the hashes for a new version.nix.
 {
   # HASHES_START

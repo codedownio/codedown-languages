@@ -18,7 +18,7 @@ let
     hash = "sha256-B1v8hdUR1tOjISn+6mNWIls/Rdc7BTaKoYe34+YtYeo=";
   };
 
-  exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
+  exportServer = callPackage ../lsp-export-server {};
   exportServerVersion = import ../lsp-export-server/version.nix;
   latexRender = callPackage ../latex/latex-render.nix {};
   pandocRender = callPackage ./pandoc-render.nix { inherit latexRender; };

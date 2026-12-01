@@ -4,7 +4,7 @@
 # Otherwise a failed prefetch reports success and leaves a placeholder hash behind.
 set -euo pipefail
 
-VERSION=$(nix eval --raw --expr '(import ./version.nix).version' --impure)
+VERSION=$(nix eval --raw --expr 'import ./version.nix' --impure)
 
 echo "Got version: $VERSION"
 
