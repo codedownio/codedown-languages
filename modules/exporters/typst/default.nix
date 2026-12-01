@@ -39,7 +39,7 @@ let
   typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath ppi; };
 
   # Each query compiles the document again, so it must be the Typst that typst-render runs
-  typstLocateVersion = import ./typst-locate/typst-locate-version.nix;
+  typstLocateVersion = import ./typst-locate/version.nix;
   typstLocateRelease = callPackage ./typst-locate/typst-locate.nix {};
   typstLocate =
     assert lib.assertMsg (typst.version == typstLocateVersion.typst)

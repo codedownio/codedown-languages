@@ -2,8 +2,8 @@
 , stdenv
 }:
 
-# The prebuilt binary from the GitHub release (codedownio/typst-locate); typst-locate-update.sh
-# regenerates the hashes for a new typst-locate-version.nix.
+# The prebuilt binary from the GitHub release (codedownio/typst-locate); update.sh
+# regenerates the hashes for a new version.nix.
 {
   # HASHES_START
   "aarch64-linux" = fetchzip {
