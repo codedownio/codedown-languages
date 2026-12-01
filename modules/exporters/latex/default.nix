@@ -23,7 +23,7 @@ let
   texInputs = "${codedownTexInputs}//:";
 
   exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
-  exportServerVersion = import ../lsp-export-server/lsp-export-server-version.nix;
+  exportServerVersion = import ../lsp-export-server/version.nix;
   latexRender = callPackage ./latex-render.nix {};
   latexLocate = callPackage ./latex-locate.nix {};
 

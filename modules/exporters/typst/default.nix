@@ -32,7 +32,7 @@ let
   typstToUse = typst.withPackages (ps: (map (x: ps.${x}) packages));
 
   exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
-  exportServerVersion = import ../lsp-export-server/lsp-export-server-version.nix;
+  exportServerVersion = import ../lsp-export-server/version.nix;
   # PNG resolution, which typst-locate's answers for a PNG are in
   ppi = 144;
 

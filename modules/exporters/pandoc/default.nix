@@ -19,7 +19,7 @@ let
   };
 
   exportServer = callPackage ../lsp-export-server/lsp-export-server.nix {};
-  exportServerVersion = import ../lsp-export-server/lsp-export-server-version.nix;
+  exportServerVersion = import ../lsp-export-server/version.nix;
   latexRender = callPackage ../latex/latex-render.nix {};
   pandocRender = callPackage ./pandoc-render.nix { inherit latexRender; };
   pandocLocate = callPackage ./pandoc-locate.nix {};
