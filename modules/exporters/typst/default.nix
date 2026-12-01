@@ -40,7 +40,7 @@ let
   typstRender = callPackage ./typst-render.nix { inherit typstToUse codedownPackagePath ppi; };
 
   # Each query compiles the document again, so it must be the Typst that typst-render runs
-  typstLocateRelease = callPackage ./typst-locate/typst-locate.nix {};
+  typstLocateRelease = callPackage ./typst-locate {};
   typstLocate = runCommand "typst-locate" {} ''
     built=$(${typstLocateRelease}/bin/typst-locate --typst-version)
     [ "$built" = "${typst.version}" ] || {

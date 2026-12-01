@@ -32,7 +32,7 @@ import sys
 
 input = sys.stdin.read()
 
-with open("./typst-locate.nix", 'r') as f:
+with open("./default.nix", 'r') as f:
   lines = f.readlines()
 
 start_index = indexOf(map(lambda x: "HASHES_START" in x, lines), True)
@@ -40,7 +40,7 @@ end_index = indexOf(map(lambda x: "HASHES_END" in x, lines), True)
 
 new_lines = lines[:start_index + 1] + [input] + lines[end_index:]
 
-with open("./typst-locate.nix", 'w') as f:
+with open("./default.nix", 'w') as f:
   f.writelines(new_lines)
 END
 )
