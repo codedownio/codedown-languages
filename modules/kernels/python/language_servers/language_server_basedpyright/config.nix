@@ -42,8 +42,7 @@ common.writeTextDirWithMetaAndPassthru basedpyright.meta passthru "lib/codedown/
   args = ["${basedpyright}/bin/basedpyright-langserver" "--stdio"];
   env.PATH = "${pythonEnv}/bin";
 
-  # Keyed by the section names basedpyright requests over workspace/configuration.
-  initialization_options = {
+  workspace_configuration = {
     python.pythonPath = "${pythonEnv}/bin/python";
     basedpyright = {
       inherit (settings) disableLanguageServices;
