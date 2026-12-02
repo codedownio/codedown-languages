@@ -21,10 +21,14 @@ with lib;
 
       goPackage = mkOption {
         title = "Go version";
+        # gophernotes needs Go 1.26 or later.
         type = types.enum (
           ["go"]
-          ++ (builtins.filter (name: builtins.substring 0 (builtins.stringLength "go_") name == "go_")
-                              (builtins.attrNames config.pkgs))
+          ++ (builtins.filter (name:
+                builtins.substring 0 (builtins.stringLength "go_") name == "go_"
+                && (let v = builtins.tryEval config.pkgs.${name}.version;
+                    in v.success && lib.versionAtLeast v.value "1.26"))
+              (builtins.attrNames config.pkgs))
         );
         default = "go";
       };
