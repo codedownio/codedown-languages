@@ -32,7 +32,7 @@ let
   packageSearch = common.searcher packageOptions;
 
   kernel = callPackage ./kernel.nix {
-    inherit displayName attrs extensions;
+    inherit displayName attrs extensions go;
     version = go.version;
   };
 

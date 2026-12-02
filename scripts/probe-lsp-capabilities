@@ -40,11 +40,12 @@ Usage:
 
 import json
 import os
-import select
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -257,7 +258,42 @@ def read_message(stream):
             length = int(line.split(b":", 1)[1])
     if length is None:
         raise LspError("no Content-Length header")
-    return json.loads(stream.read(length))
+    body = b""
+    while len(body) < length:
+        chunk = stream.read(length - len(body))
+        if not chunk:
+            raise LspError("server closed the connection")
+        body += chunk
+    return json.loads(body)
+
+
+class Server:
+    """A language server process, whose messages a thread reads into a queue so that waiting
+    for one can time out."""
+
+    def __init__(self, popen):
+        self.popen = popen
+        self.stdin = popen.stdin
+        self.messages = queue.Queue()
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        try:
+            while True:
+                self.messages.put(read_message(self.popen.stdout))
+        except (LspError, OSError, ValueError) as e:
+            self.messages.put(e)
+
+    def next_message(self, deadline):
+        """The next message, or None if none arrives before the deadline."""
+        try:
+            item = self.messages.get(timeout=max(0, deadline - time.monotonic()))
+        except queue.Empty:
+            return None
+        if isinstance(item, Exception):
+            self.messages.put(item)
+            raise item
+        return item
 
 
 def write_message(stream, message):
@@ -282,14 +318,11 @@ def collect_registrations(process, seconds):
     methods = []
     deadline = time.monotonic() + seconds
     while True:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return methods
-        if not select.select([process.stdout], [], [], remaining)[0]:
-            return methods
         try:
-            message = read_message(process.stdout)
+            message = process.next_message(deadline)
         except LspError:
+            return methods
+        if message is None:
             return methods
 
         if message.get("method") == "client/registerCapability":
@@ -305,10 +338,9 @@ def request(process, request_id, method, params, timeout):
         "jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
     deadline = time.monotonic() + timeout
     while True:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+        message = process.next_message(deadline)
+        if message is None:
             raise LspError(f"no {method} response within {timeout}s")
-        message = read_message(process.stdout)
         if message.get("id") == request_id and "result" in message:
             return message["result"]
         if message.get("id") == request_id and "error" in message:
@@ -436,14 +468,14 @@ def probe(config, workspace):
     # do it inside the workspace, which goes away with the probe.
     env["HOME"] = str(workspace)
 
-    process = subprocess.Popen(
+    process = Server(subprocess.Popen(
         config["args"],
         cwd=workspace,
         env=env,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
-    )
+    ))
 
     try:
         write_message(process.stdin, {
@@ -468,10 +500,9 @@ def probe(config, workspace):
         capabilities = None
         deadline = time.monotonic() + INITIALIZE_TIMEOUT_SECONDS
         while capabilities is None:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+            message = process.next_message(deadline)
+            if message is None:
                 raise LspError(f"no initialize response within {INITIALIZE_TIMEOUT_SECONDS}s")
-            message = read_message(process.stdout)
             if message.get("id") == 1 and "result" in message:
                 capabilities = message["result"].get("capabilities", {})
             elif message.get("id") == 1 and "error" in message:
@@ -509,10 +540,10 @@ def probe(config, workspace):
     finally:
         process.stdin.close()
         try:
-            process.wait(timeout=5)
+            process.popen.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
+            process.popen.kill()
+            process.popen.wait()
 
 
 def main():

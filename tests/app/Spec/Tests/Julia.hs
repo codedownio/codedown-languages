@@ -19,14 +19,11 @@ import qualified Spec.Tests.Julia.VariableInspector as VariableInspector
 
 tests :: LanguageSpec
 tests = do
-  juliaTests "julia_110"
-  juliaTests "julia_110-bin"
-
-  juliaTests "julia_111"
-  juliaTests "julia_111-bin"
-
   juliaTests "julia_112"
   juliaTests "julia_112-bin"
+
+  juliaTests "julia_113"
+  juliaTests "julia_113-bin"
 
 kernelName :: Text -> Text
 kernelName _juliaPackage = "julia"

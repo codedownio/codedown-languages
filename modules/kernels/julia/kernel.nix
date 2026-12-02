@@ -24,17 +24,7 @@ let
   };
 
   runJuliaKernel = writeShellScript "run-julia-kernel.sh" ''
-    ${julia}/bin/julia --startup-file=yes --color=yes -e "
-      import IJulia
-      using Pkg: pkgversion
-
-      kernel_path = joinpath(pathof(IJulia) |> dirname, \"kernel.jl\")
-      include(kernel_path)
-
-      if pkgversion(IJulia) >= v\"1.27.0\"
-        run_kernel()
-      end
-    " $1
+    ${julia}/bin/julia --startup-file=yes --color=yes -e "import IJulia; IJulia.run_kernel()" $1
   '';
 
 in

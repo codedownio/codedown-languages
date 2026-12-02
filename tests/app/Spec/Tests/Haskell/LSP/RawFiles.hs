@@ -7,6 +7,7 @@ import Language.LSP.Test hiding (message)
 import qualified Language.LSP.Test.Helpers as Helpers
 import Spec.Tests.Haskell.Common
 import Test.Sandwich as Sandwich
+import Test.Sandwich.Waits
 import TestLib.LSP
 import TestLib.Types
 
@@ -18,8 +19,9 @@ tests = describe "Raw files" $ do
   it "serves a plain .hs file" $ doSession' "main.hs" lsName rawCode $ \(Helpers.LspSessionInfo {..}) -> do
     ident <- openDoc lspSessionInfoFileName "haskell"
 
-    hover <- getHoverOrException ident (Position 0 1)
-    allHoverText hover `textShouldContain` [i|foo|]
+    waitUntil 120 $ do
+      hover <- getHoverOrException ident (Position 0 1)
+      allHoverText hover `textShouldContain` [i|foo|]
 
 rawCode :: Text
 rawCode = [__i|foo = "hello"

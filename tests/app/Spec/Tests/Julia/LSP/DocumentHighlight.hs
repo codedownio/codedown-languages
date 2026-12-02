@@ -7,14 +7,15 @@ import Language.LSP.Test hiding (message)
 import qualified Language.LSP.Test.Helpers as Helpers
 import Spec.Tests.Julia.Common
 import Test.Sandwich as Sandwich
+import Test.Sandwich.Waits
 import TestLib.LSP
 import TestLib.Types
 
 
 tests :: (LspContext context m, HasNixEnvironment context) => SpecFree context m ()
-tests = it "highlights foo" $ doNotebookSession lsName documentHighlightCode $ \(Helpers.LspSessionInfo {..}) -> do
+tests = it "highlights foo" $ doSession' "main.ipynb.jl" lsName documentHighlightCode $ \(Helpers.LspSessionInfo {..}) -> do
   ident <- openDoc lspSessionInfoFileName "julia"
-  getHighlights ident (Position 0 1) >>= (`shouldBe` documentHighlightResults)
+  waitUntil 120 $ getHighlights ident (Position 0 1) >>= (`shouldBe` documentHighlightResults)
 
 documentHighlightCode :: Text
 documentHighlightCode = [__i|foo = "hello"

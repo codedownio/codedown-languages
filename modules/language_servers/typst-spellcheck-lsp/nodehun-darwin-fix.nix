@@ -25,4 +25,7 @@ nodehun: nodehun.overrideAttrs (oldAttrs: {
     fi
     npm rebuild --offline --foreground-scripts
   '';
+
+  # nixpkgs marks nodehun broken on Darwin, for the build failure patched above.
+  meta = oldAttrs.meta // { broken = false; };
 })

@@ -141,7 +141,7 @@ evcxr.overrideAttrs (oldAttrs: {
         ] ++ envArgs ++ lib.optionals (buildInputs != []) [
           "--suffix" "PKG_CONFIG_PATH" ":" "${pkgConfigPath}"
           "--suffix" "LD_LIBRARY_PATH" ":" "${libraryPath}"
-        ] ++ lib.optionals stdenv.isDarwin [
+        ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
           "--set" "NIX_LDFLAGS_${stdenv.cc.suffixSalt}" "-L${lib.getLib libiconv}/lib"
         ];
 
@@ -160,6 +160,11 @@ evcxr.overrideAttrs (oldAttrs: {
         prebuiltBuildDir = runCommand "evcxr-build-dir" {
           nativeBuildInputs = [gnutar];
         } ''
+          # On Darwin, dlopen fails on the code evcxr builds under the Nix build directory.
+          ${lib.optionalString stdenv.hostPlatform.isDarwin ''
+            export TMPDIR=$(mktemp -d /private/tmp/evcxr-build.XXXXXX)
+            trap 'exitHandler; rm -rf "$TMPDIR"' EXIT
+          ''}
           buildDir=$(mktemp -d)
 
           # Cleared, so the rerun-if-env-changed variables match what a kernel
