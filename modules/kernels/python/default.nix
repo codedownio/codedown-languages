@@ -1,7 +1,6 @@
 { basedpyright
 , callPackage
 , lib
-, pyrefly
 , pyright
 , ruff
 , symlinkJoin
@@ -20,6 +19,10 @@ with { inherit (settings.interface) attrs extensions; };
 
 let
   common = callPackage ../common.nix {};
+
+  # TODO: go back to nixpkgs' pyrefly once nixpkgs is on 26.11. 26.05 has 1.1.1, which cancels
+  # requests during startup.
+  pyrefly = callPackage ./language_servers/language_server_pyrefly/wheel.nix {};
 
   hasPythonLspServer = python: (lib.hasAttr "python-lsp-server" python.pkgs) && (lib.versionAtLeast python.pythonVersion "3.7");
   hasPythonLanguageServer = python: lib.hasAttr "python-language-server" python.pkgs;

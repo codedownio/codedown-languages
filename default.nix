@@ -26,15 +26,9 @@ let
     inherit overlays;
   } // (if system == null then {} else { inherit system; }));
 
-  pkgsPyrefly = import ./nix/pkgs-pyrefly.nix {
-    system = pkgsStable.stdenv.hostPlatform.system;
-    inherit fetchFromGitHub;
-    fallback = pkgsStable;
-  };
-
 in
 
 pkgsStable.callPackage ./codedown.nix {
-  inherit pkgsStableSrc pkgsStable pkgsPyrefly;
+  inherit pkgsStableSrc pkgsStable;
   system = pkgsStable.stdenv.hostPlatform.system;
 }

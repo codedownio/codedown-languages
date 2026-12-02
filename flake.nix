@@ -13,12 +13,11 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgsStable = import nixpkgs { inherit system; };
-        pkgsPyrefly = import ./nix/pkgs-pyrefly.nix { inherit system; fallback = pkgsStable; };
         # pkgsMaster = import nixpkgs-master { inherit system; };
 
         codedown = import ./codedown.nix {
           pkgsStableSrc = nixpkgs;
-          inherit pkgsStable pkgsPyrefly;
+          inherit pkgsStable;
 
           # pkgsMasterSrc = nixpkgs-master;
           # inherit pkgsMaster;
@@ -43,7 +42,7 @@
         optionsDoc = pkgsStable.nixosOptionsDoc {
           # Fold each option's "title" into its description so it survives into the docs.
           options = (import ./nix/fold-option-titles.nix { lib = pkgsStable.lib; }) (((pkgsStable.callPackage ./nix/evaluate-config.nix {
-            inherit pkgsStable pkgsPyrefly;
+            inherit pkgsStable;
             extraSpecialArgs = {
               pkgs = {};
             };

@@ -1,4 +1,4 @@
-{ config, options, lib, nixosOptionsToSettingsSchema, boilerplate, pkgsPyrefly, ... }:
+{ config, options, lib, nixosOptionsToSettingsSchema, boilerplate, ... }:
 
 with lib;
 
@@ -270,7 +270,6 @@ in
           packageOverrides = if isPyPy then pypyOverrides else cpythonOverrides;
         };
 
-        inherit (pkgsPyrefly) pyrefly;
         settings = config.kernels.python3;
         settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.kernels.python3;
         subPackageSettingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 1; } subPackageEvaluated.options.subPackage;
