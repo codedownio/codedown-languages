@@ -124,7 +124,7 @@ testDiagnostics'' label name filename languageKind code extraFiles cb = it label
   Helpers.testDiagnostics lspSessionOptions languageKind $ \diags -> do
     lift $ cb diags
 
--- | 'testDiagnostics', answering workspace/configuration from initialization_options like the runner.
+-- | 'testDiagnostics', with the client answering workspace/configuration.
 testDiagnosticsServingConfig :: (
   LspContext ctx m, HasNixEnvironment ctx
   ) => Text -> FilePath -> LanguageKind -> Text -> ([Diagnostic] -> ExampleT ctx m ()) -> SpecFree ctx m ()

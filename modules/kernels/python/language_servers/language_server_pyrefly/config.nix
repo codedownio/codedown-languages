@@ -17,6 +17,15 @@ let
 
   languageServerName = "pyrefly";
 
+  pythonSettings = {
+    pythonPath = "${pythonEnv}/bin/python";
+    analysis.diagnosticMode = "openFilesOnly";
+    pyrefly = {
+      inherit (settings) disableLanguageServices typeCheckingMode;
+      extraPaths = ["/home/user"];
+    };
+  };
+
   passthru = {
     inherit languageServerName;
   };
@@ -42,17 +51,8 @@ common.writeTextDirWithMetaAndPassthru pyrefly.meta passthru "lib/codedown/langu
   args = ["${pyrefly}/bin/pyrefly" "lsp"];
   env.PATH = "${pythonEnv}/bin";
 
-  # Keyed by the section name pyrefly requests over workspace/configuration.
-  initialization_options = {
-    python = {
-      pythonPath = "${pythonEnv}/bin/python";
-      analysis.diagnosticMode = "openFilesOnly";
-      pyrefly = {
-        inherit (settings) disableLanguageServices typeCheckingMode;
-        extraPaths = ["/home/user"];
-      };
-    };
-  };
+  initialization_options = pythonSettings;
+  workspace_configuration.python = pythonSettings;
 
   language_id = "python";
 }])

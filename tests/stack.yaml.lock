@@ -70,15 +70,15 @@ packages:
     git: https://github.com/codedownio/lsp.git
     subdir: lsp-types
 - completed:
-    commit: 72d82d78dac297ffb4e94f844c2d48508fca0252
+    commit: 8759b725c4047b44ccfb832ba1799b7d1d3f377f
     git: https://github.com/codedownio/lsp-test-helpers.git
     name: lsp-test-helpers
     pantry-tree:
-      sha256: aa2ea7943ec5da2af0490e44b095cb731957fa96407982447bd7f712111bf979
+      sha256: f5e9523fb610e5b42470fa3882aee21568588241bc37f565f6ba8e19aa680cc9
       size: 1025
     version: 0.1.0.0
   original:
-    commit: 72d82d78dac297ffb4e94f844c2d48508fca0252
+    commit: 8759b725c4047b44ccfb832ba1799b7d1d3f377f
     git: https://github.com/codedownio/lsp-test-helpers.git
 - completed:
     hackage: ex-pool-0.2.1@sha256:c8249338ced27bc4d6395ad9c3069eec394fb111813d6ec736814d095f7e6a24,1293

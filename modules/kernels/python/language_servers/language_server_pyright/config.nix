@@ -41,8 +41,7 @@ common.writeTextDirWithMetaAndPassthru pyright.meta passthru "lib/codedown/langu
   args = ["${pyright}/bin/pyright-langserver" "--stdio"];
   env.PATH = "${pythonEnv}/bin";
 
-  # Keyed by the section names pyright requests over workspace/configuration.
-  initialization_options = {
+  workspace_configuration = {
     python = {
       pythonPath = "${pythonEnv}/bin/python";
       analysis = {
