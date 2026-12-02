@@ -1,5 +1,6 @@
 { lib
 , pkgsStable
+, pkgsPyrefly
 # , pkgsMaster
 
 , extraSpecialArgs ? {}
@@ -15,6 +16,7 @@ in
 extendedLib.evalModules {
   specialArgs = {
     lib = extendedLib;
+    inherit pkgsPyrefly;
 
     nixosOptionsToSettingsSchema = pkgsStable.callPackage ./nixos-options-to-settings-schema.nix {};
     boilerplate = {

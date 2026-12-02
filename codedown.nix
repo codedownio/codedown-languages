@@ -1,5 +1,6 @@
 { pkgsStableSrc
 , pkgsStable
+, pkgsPyrefly
 # , pkgsMasterSrc
 # , pkgsMaster
 , requiredPackages ? []
@@ -29,7 +30,7 @@ rec {
   settingsSchemas = lib.mapAttrs (_attr: value: value.meta.settingsSchema or []) kernels;
 
   evaluateConfig = callPackage ./nix/evaluate-config.nix {
-    inherit pkgsStable;
+    inherit pkgsStable pkgsPyrefly;
     # inherit pkgsMaster;
   };
 
@@ -61,7 +62,7 @@ rec {
   exporters = everythingEnv.config.builtExporters;
 
   makeEnvironment = callPackage ./nix/makeEnvironment.nix {
-    inherit pkgsStable;
+    inherit pkgsStable pkgsPyrefly;
     # inherit pkgsMaster;
   };
 
