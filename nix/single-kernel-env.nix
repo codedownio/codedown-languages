@@ -21,4 +21,8 @@ in
 lib.genAttrs kernelNames (name: makeEnvironment {
   name = "probe-${name}";
   kernels.${name} = { enable = true; } // (overrides.${name} or {});
+
+  # These are on by default in every environment, so they'd be attributed to every kernel.
+  environment.spellchecker.enable = false;
+  environment.grammarChecker.enable = false;
 })
