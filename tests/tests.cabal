@@ -161,6 +161,7 @@ executable tests
       Spec.Tests.R
       Spec.Tests.R.Common
       Spec.Tests.R.LSP
+      Spec.Tests.R.LSP.Air
       Spec.Tests.R.LSP.Completion
       Spec.Tests.R.LSP.Diagnostics
       Spec.Tests.R.LSP.Formatting

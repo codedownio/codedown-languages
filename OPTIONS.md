@@ -502,6 +502,29 @@ list of string
 
 
 
+## kernels\.R\.lsp\.air\.enable
+
+
+
+**Enable Air formatter**
+
+Air is a fast R formatter from Posit\. It only formats, so pair it with languageserver for completions, hovers and diagnostics\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## kernels\.R\.lsp\.languageserver\.enable
 
 
@@ -2294,6 +2317,8 @@ false
 
 ## kernels\.python3\.lsp\.pyrefly\.enable
 
+
+
 **Enable Pyrefly language server**
 
 
@@ -2312,8 +2337,6 @@ true
 
 
 ## kernels\.python3\.lsp\.pyrefly\.disableLanguageServices
-
-
 
 **Disable Pyrefly’s language services**
 
