@@ -53,6 +53,7 @@ extendedLib.evalModules {
     ../modules/kernels/typescript/module.nix
     ../modules/kernels/rust/module.nix
 
+    ../modules/language_servers/harper/module.nix
     ../modules/language_servers/spellchecker/module.nix
 
     ../modules/shells/bash/module.nix

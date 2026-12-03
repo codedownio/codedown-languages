@@ -191,6 +191,8 @@ jobs:
           pool: arc-public-medium
         - name: spellchecker
           pool: arc-public-medium
+        - name: grammar-checker
+          pool: arc-public-medium
         - name: typescript
           pool: arc-public-medium
         - name: typst
