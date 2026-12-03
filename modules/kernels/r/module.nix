@@ -45,6 +45,13 @@ with lib;
         default = true;
       };
 
+      lsp.air.enable = mkOption {
+        title = "Enable Air formatter";
+        description = "Air is a fast R formatter from Posit. It only formats, so pair it with languageserver for completions, hovers and diagnostics.";
+        type = types.bool;
+        default = false;
+      };
+
       misc.enableVariableInspector = mkOption {
         title = "Enable the variable inspector";
         description = "This will show a summary of the currently defined variables in the UI.";

@@ -25,7 +25,10 @@ kernelSpec backend = NixKernelSpec {
   , nixKernelPackages = [nameOnly "ggplot2"]
   , nixKernelMeta = Nothing
   , nixKernelIcon = Nothing
-  , nixKernelExtraConfig = Just [[i|backend = "#{backend}"|]]
+  , nixKernelExtraConfig = Just [
+      [i|backend = "#{backend}"|]
+      , "lsp.air.enable = true"
+      ]
   }
 
 tests :: LanguageSpec
