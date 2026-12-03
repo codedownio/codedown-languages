@@ -1,35 +1,46 @@
-{ config, options, lib, nixosOptionsToSettingsSchema, ... }:
+{ config, lib, ... }:
 
 with lib;
 
 let
   pkgsToUse = config.pkgs;
 
-  cfg = config.language-servers.spellchecker;
+  cfg = config.environment.spellchecker;
+
+  # These options used to live under language-servers.spellchecker, back when the spellchecker
+  # was a package you added to the environment. Keep the old paths working.
+  renamed = path: mkRenamedOptionModule (["language-servers" "spellchecker"] ++ path) (["environment" "spellchecker"] ++ path);
 
 in
 
 {
+  imports = [
+    (renamed ["enable"])
+    (renamed ["markdown" "enable"])
+    (renamed ["typst" "enable"])
+    (renamed ["typst" "checkLineComments"])
+    (renamed ["typst" "checkBlockComments"])
+  ];
+
   options = {
-    language-servers.spellchecker = {
+    environment.spellchecker = {
       enable = mkOption {
         type = types.bool;
-        title = "Enable spellchecker";
-        description = "Enable the spellchecker language server(s).";
-        default = false;
-        visible = false;
+        title = "Spellchecker";
+        description = "Check spelling in Markdown and Typst.";
+        default = true;
       };
 
       markdown.enable = mkOption {
         type = types.bool;
-        title = "Check Markdown";
+        title = "Check Markdown spelling";
         description = "Include the Markdown spellchecker (.md, .ipynb).";
         default = true;
       };
 
       typst.enable = mkOption {
         type = types.bool;
-        title = "Check Typst";
+        title = "Check Typst spelling";
         description = "Include the Typst spellchecker (.typ).";
         default = true;
       };
@@ -50,17 +61,9 @@ in
     };
   };
 
-  # One built package "spellchecker" that bundles both the markdown and typst servers as equals
-  # (markdown-spellchecker + typst-spellchecker). The bundle is what environments track as
-  # language-servers.spellchecker, so hydration keys line up; enabling it gives both servers.
   config = mkIf cfg.enable {
     builtLanguageServers.spellchecker =
       let
-        # Schema over the whole spellchecker subtree so both "Check Markdown" and the Typst options show up.
-        # componentsToDrop = 2 keeps the nested keys distinct (markdown.enable, typst.enable, ...) and
-        # avoids the empty loc that the top-level `enable` produces at drop 3.
-        spellcheckerSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.language-servers.spellchecker;
-
         markdown = pkgsToUse.callPackage ../markdown-spellcheck-lsp {};
         typst = pkgsToUse.callPackage ../typst-spellcheck-lsp {
           settings = cfg.typst;
@@ -75,8 +78,6 @@ in
           meta = markdown.meta;
           passthru = {
             languageServerNames = concatMap (p: p.languageServerNames) parts;
-            settings = cfg;
-            settingsSchema = spellcheckerSchema;
           };
         };
   };

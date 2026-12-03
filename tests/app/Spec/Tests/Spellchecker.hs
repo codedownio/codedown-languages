@@ -22,10 +22,9 @@ import TestLib.NixEnvironmentContext
 import UnliftIO.Directory
 
 
+-- The spellchecker is on by default, so an environment with nothing in it has it.
 otherConfig :: [Text]
-otherConfig = [
-  "language-servers.spellchecker.enable = true;"
-  ]
+otherConfig = []
 
 tests :: TopSpec
 tests = describe "Spellchecker" $ introduceNixEnvironment [] otherConfig "Spellchecker env" $ introduceJustBubblewrap $ do

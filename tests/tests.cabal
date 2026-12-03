@@ -104,6 +104,7 @@ executable tests
       Spec.Tests.Cpp.LSP.Hovers
       Spec.Tests.Exporters
       Spec.Tests.Go
+      Spec.Tests.GrammarChecker
       Spec.Tests.Go.Common
       Spec.Tests.Go.LSP
       Spec.Tests.Go.LSP.Completion
