@@ -387,6 +387,29 @@ list of string
 
 
 
+## kernels\.R\.lsp\.air\.enable
+
+
+
+**Enable Air formatter**
+
+Air is a fast R formatter from Posit\. It only formats, so pair it with languageserver for completions, hovers and diagnostics\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## kernels\.R\.lsp\.languageserver\.enable
 
 
@@ -2246,8 +2269,6 @@ one of “auto”, “off”, “basic”, “legacy”, “default”, “stric
 
 ## kernels\.python3\.lsp\.pyright\.enable
 
-
-
 **Enable Pyright language server**
 
 
@@ -2312,6 +2333,8 @@ true
 
 
 ## kernels\.python3\.lsp\.pyright\.typeCheckingMode
+
+
 
 **Pyright type checking mode**
 

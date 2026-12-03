@@ -1,4 +1,5 @@
 { lib
+, air-formatter
 , callPackage
 , symlinkJoin
 
@@ -37,6 +38,9 @@ let
         languageserver = callPackage ./language-server-languageserver/languageserver.nix { inherit rPackages rWrapper; };
       })
     )]
+    ++ lib.optionals settings.lsp.air.enable [(
+      callPackage ./language-server-air { inherit kernelName attrs; }
+    )]
   ;
 
   ark = callPackage ./ark.nix { inherit R; };
@@ -48,6 +52,7 @@ let
   versions = {
     r = R.version;
     languageserver = (callPackage ./language-server-languageserver/languageserver.nix {}).version;
+    air = air-formatter.version;
   } // (if isArk then {
     ark = ark.version;
   } else {

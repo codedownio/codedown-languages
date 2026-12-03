@@ -9,4 +9,5 @@ codedown.makeEnvironment {
   kernels.R.packages = [
     "ggplot2"
   ];
+  kernels.R.lsp.air.enable = true;
 }
