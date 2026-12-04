@@ -3,7 +3,6 @@
 , runCommand
 , makeWrapper
 , llvmPackages
-, cling
 
 , kernelName
 , settings
@@ -18,14 +17,14 @@ let
 
   cnlsVersion = import ./cnls-version.nix;
 
-  cling-parser = callPackage ./cling-parser.nix { inherit cling; };
+  cpp-cell-parser = callPackage ./cpp-cell-parser.nix {};
 
   cnls-wrapped = runCommand "cpp-notebook-language-server-${cnlsVersion}-wrapped" {
     nativeBuildInputs = [ makeWrapper ];
   } ''
     mkdir -p $out/bin
     makeWrapper ${cnls}/bin/cpp-notebook-language-server $out/bin/cpp-notebook-language-server \
-      --prefix PATH : ${cling-parser}/bin
+      --prefix PATH : ${cpp-cell-parser}/bin
   '';
 
   languageServerName = "clangd";
