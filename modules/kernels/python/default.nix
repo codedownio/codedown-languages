@@ -1,6 +1,7 @@
 { basedpyright
 , callPackage
 , lib
+, pyrefly
 , pyright
 , ruff
 , symlinkJoin
@@ -19,10 +20,6 @@ with { inherit (settings.interface) attrs extensions; };
 
 let
   common = callPackage ../common.nix {};
-
-  # TODO: go back to nixpkgs' pyrefly once nixpkgs is on 26.11. 26.05 has 1.1.1, which cancels
-  # requests during startup.
-  pyrefly = callPackage ./language_servers/language_server_pyrefly/wheel.nix {};
 
   hasPythonLspServer = python: (lib.hasAttr "python-lsp-server" python.pkgs) && (lib.versionAtLeast python.pythonVersion "3.7");
   hasPythonLanguageServer = python: lib.hasAttr "python-language-server" python.pkgs;
@@ -64,7 +61,7 @@ let
     ++ lib.optionals settings.lsp.jedi.enable [(callPackage ./language_servers/language_server_jedi/config.nix { inherit pythonWithPackages kernelName attrs; })]
     ++ lib.optionals settings.lsp.pyright.enable [(callPackage ./language_servers/language_server_pyright/config.nix { inherit pythonWithPackages kernelName attrs; settings = settings.lsp.pyright; })]
     ++ lib.optionals settings.lsp.basedpyright.enable [(callPackage ./language_servers/language_server_basedpyright/config.nix { inherit pythonWithPackages kernelName attrs; settings = settings.lsp.basedpyright; })]
-    ++ lib.optionals settings.lsp.pyrefly.enable [(callPackage ./language_servers/language_server_pyrefly/config.nix { inherit pythonWithPackages pyrefly kernelName attrs; settings = settings.lsp.pyrefly; })]
+    ++ lib.optionals settings.lsp.pyrefly.enable [(callPackage ./language_servers/language_server_pyrefly/config.nix { inherit pythonWithPackages kernelName attrs; settings = settings.lsp.pyrefly; })]
     ++ lib.optionals settings.lsp.ruff.enable [(callPackage ./language_servers/language_server_ruff/config.nix { inherit kernelName attrs; })]
     ++ lib.optionals settings.lsp.pylint.enable [(callPackage ./language_servers/language_server_pylint/config.nix { inherit pythonWithPackages kernelName attrs; })]
     ++ lib.optionals settings.lsp.flake8.enable [(callPackage ./language_servers/language_server_flake8/config.nix { inherit pythonWithPackages kernelName attrs; })]
