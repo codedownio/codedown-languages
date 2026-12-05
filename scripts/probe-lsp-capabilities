@@ -41,6 +41,7 @@ Usage:
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -456,6 +457,13 @@ def flatten_symbol_names(symbols):
     return names
 
 
+def strip_command_pids(capabilities):
+    """HLS prefixes its command IDs with its process ID, which changes every run."""
+    commands = capabilities.get("executeCommandProvider", {}).get("commands")
+    if commands:
+        capabilities["executeCommandProvider"]["commands"] = [re.sub(r"^\d+:", "", c) for c in commands]
+
+
 def probe(config, workspace):
     """Start a language server, initialize it, and return its advertised capabilities."""
     env = dict(os.environ)
@@ -510,6 +518,8 @@ def probe(config, workspace):
             # Some servers block until we answer their requests (e.g. workspace/configuration).
             elif "method" in message and "id" in message:
                 answer_server_request(process, message)
+
+        strip_command_pids(capabilities)
 
         # We ask for dynamicRegistration: false above so servers declare everything up
         # front, but a few register regardless. Give them a moment after `initialized` and

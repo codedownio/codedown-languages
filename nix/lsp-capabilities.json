@@ -727,18 +727,18 @@
           },
           "executeCommandProvider": {
             "commands": [
-              "2517494:cabalHaskellIntegration:cabalAddDependency",
-              "2517494:cabalHaskellIntegration:cabalAddModule",
-              "2517494:ghcide-extend-import-action:extendImport",
-              "2517494:explicit-fields:codeActionResolve",
-              "2517494:eval:evalCommand",
-              "2517494:ghcide-type-lenses:typesignature.add",
-              "2517494:gadt:GADT.toGADT",
-              "2517494:importLens:ImportLensCommand",
-              "2517494:class:classplugin.codeaction",
-              "2517494:class:classplugin.typelens",
-              "2517494:rename:updateModuleName",
-              "2517494:splice:expandTHSpliceInplace"
+              "cabalHaskellIntegration:cabalAddDependency",
+              "cabalHaskellIntegration:cabalAddModule",
+              "ghcide-extend-import-action:extendImport",
+              "explicit-fields:codeActionResolve",
+              "eval:evalCommand",
+              "ghcide-type-lenses:typesignature.add",
+              "gadt:GADT.toGADT",
+              "importLens:ImportLensCommand",
+              "class:classplugin.codeaction",
+              "class:classplugin.typelens",
+              "rename:updateModuleName",
+              "splice:expandTHSpliceInplace"
             ],
             "workDoneProgress": false
           },
