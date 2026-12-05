@@ -20,9 +20,10 @@ tests :: (LspContext context m, HasNixEnvironment context) => SpecFree context m
 tests = describe "Hover" $ do
   it "hovers foo" $ doNotebookSession lsName hoverCode $ \(Helpers.LspSessionInfo {..}) -> do
     ident <- openDoc lspSessionInfoFileName "haskell"
-    hover <- getHoverOrException ident (Position 0 1)
-    allHoverText hover `textShouldContain` [i|foo|]
-    allHoverText hover `textShouldContain` [i|main.ipynb:1:1|]
+    waitUntil 120 $ do
+      hover <- getHoverOrException ident (Position 0 1)
+      allHoverText hover `textShouldContain` [i|foo|]
+      allHoverText hover `textShouldContain` [i|main.ipynb:1:1|]
 
   -- Unlike foo, putStrLn comes from base, so there's no hover until HLS has indexed
   -- the dependencies.

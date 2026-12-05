@@ -18,9 +18,9 @@ let
 
   displayName = "PostgreSQL";
 
-  kernel = callPackage ./kernel.nix { inherit displayName attrs extensions; };
+  version = "0.2.2";
 
-  version = "0.1";
+  kernel = callPackage ./kernel.nix { inherit displayName attrs extensions version; };
 
 in
 

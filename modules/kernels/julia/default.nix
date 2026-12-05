@@ -17,8 +17,8 @@ with lib;
 let
   common = callPackage ../common.nix {};
 
-  # Vendored copy of nixpkgs' julia.withPackages, carrying two build-speed patches that
-  # aren't upstream yet. Switch back to "julia.withPackages" once they land.
+  # Vendored copy of nixpkgs' julia.withPackages, carrying a fix that isn't upstream yet
+  # (see julia-modules/VENDORED.md). Switch back to "julia.withPackages" once it lands.
   # juliaWithPackagesBase = julia.withPackages # To use upstream
   juliaWithPackagesBase = callPackage ./julia-modules {};
 
@@ -30,6 +30,8 @@ let
 
   displayName = "Julia " + julia.version;
   kernelName = "julia";
+
+  languageServerEnabled = settings.lsp.LanguageServer.enable;
 
   packageOptions = lib.listToAttrs (map (x: {
     name = x;
@@ -50,12 +52,12 @@ let
     # The variable inspector (variable_inspector.jl) imports JSON to serialize its output.
     ++ lib.optionals settings.misc.enableVariableInspector ["JSON"]
     ++ packages
-    ++ lib.optionals settings.lsp.LanguageServer.enable ["LanguageServer" "SymbolServer"]
+    ++ lib.optionals languageServerEnabled ["LanguageServer"]
   );
 
   languageServers =
     []
-    ++ lib.optionals settings.lsp.LanguageServer.enable [(callPackage ./language-server-LanguageServer.nix {
+    ++ lib.optionals languageServerEnabled [(callPackage ./language-server-LanguageServer.nix {
       inherit attrs;
       juliaWithPackages = juliaToUse;
       inherit kernelName;

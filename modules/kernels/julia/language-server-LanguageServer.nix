@@ -20,21 +20,29 @@ let
     mkdir ./tmp_depot
     export JULIA_DEPOT_PATH="$(pwd)/tmp_depot":$JULIA_DEPOT_PATH
 
+    project="${juliaWithPackages.projectAndDepot}/project"
+
+    # Index from a writable copy of JuliaWorkspaces, whose indexer loads each package with
+    # `import`. That only reaches the project's direct dependencies, so it would skip transitive
+    # ones nothing has loaded yet (Plots loads LaTeXStrings lazily, for one).
+    jwDir=$(julia --project="$project" -e 'print(dirname(dirname(Base.locate_package(Base.PkgId(Base.UUID("e554591c-7f10-434f-9f27-2097f62a04fd"), "JuliaWorkspaces")))))')
+    cp -r "$jwDir" ./jw
+    chmod -R u+w ./jw
+    substituteInPlace ./jw/shared/symbolserver/utils.jl \
+      --replace-fail 'Core.eval(loadingbay, (:(import $(Symbol(pe_name)))))' \
+                     'Core.eval(loadingbay, :($(Symbol(pe_name)) = $(Base.require(pid))))'
+
     mkdir -p $out
-    symbolServerDir="$(julia -e 'using SymbolServer; print(pkgdir(SymbolServer))')"
-    echo "Got symbolServerDir: $symbolServerDir"
+    julia --project="$project" -e '
+      include("./jw/juliadynamicanalysisprocess/JuliaDynamicAnalysisProcess/src/symbolserver.jl")
+      SymbolServer.get_store(ARGS[1], nothing)
+    ' $out
 
-    # Run the indexer from a writable copy of SymbolServer's sources, so we can fix up its
-    # getfield calls. Julia 1.12 has stricter world age rules for global bindings, so reading
-    # the binding that the LoadingBay.eval just above it created fails with UndefVarError.
-    cp -r "$symbolServerDir/src" ./symbol-server-src
-    chmod -R u+w ./symbol-server-src
-    substituteInPlace ./symbol-server-src/utils.jl \
-      --replace-quiet \
-        'm = getfield(loadingbay, Symbol(pe_name))' \
-        'm = Base.invokelatest(getfield, loadingbay, Symbol(pe_name))'
+    [ -n "$(find $out -name '*.jstore' -print -quit)" ] || { echo "No symbol caches were written" >&2; exit 1; }
 
-    julia --project="${juliaWithPackages.projectAndDepot}/project" ./symbol-server-src/server.jl $out
+    # A tombstone marks a package that couldn't be indexed, and expires after a week, when the
+    # server would try to index it into this read-only path. Date them in the year 3000.
+    find $out -name '*.tombstone' -exec sed -i 's/^timestamp = .*/timestamp = 32503680000/' {} +
   '';
 
   languageServerName = "LanguageServer";
@@ -42,8 +50,7 @@ let
   passthru = {
     inherit languageServerName;
     # LanguageServer.jl formats with JuliaFormatter, which comes in as one of its
-    # dependencies. Note that it's configured from a .JuliaFormatter.toml in the workspace,
-    # not from the julia.format.* initialization options below.
+    # dependencies. A JuliaFormat.toml in the workspace configures it, or switches to Runic.
     formatters = ["JuliaFormatter"];
   };
 
@@ -68,19 +75,14 @@ common.writeTextDirWithMetaAndPassthru juliaWithPackages.meta passthru "lib/code
     "--project=${juliaWithPackages.projectAndDepot}/project"
     "-e"
 
-    ''using LanguageServer, LanguageServer.SymbolServer;
-      println("GOT INDEX RESULTS: ${indexResults}")
+    ''using LanguageServer;
       server = LanguageServer.LanguageServerInstance(
         stdin,
         stdout,
         "${juliaWithPackages.projectAndDepot}/project",
-        "${juliaWithPackages.projectAndDepot}/depot",
         nothing,
-        ${if settings.index then ''"${indexResults}"'' else "nothing"},
-        false,
-        nothing
+        ${if settings.index then ''"${indexResults}"'' else "nothing"}
       );
-      server.runlinter = true;
       run(server);
     ''
   ];
@@ -93,30 +95,4 @@ common.writeTextDirWithMetaAndPassthru juliaWithPackages.meta passthru "lib/code
   # Necessary because LanguageServer.jl cares about this value
   # (does different things if it's in ["markdown", "juliamarkdown"])
   language_id = "julia";
-
-  # TODO: expose these as settings?
-  initialization_options = {
-    "julia.format.indent" = true;
-    "julia.format.indents" = true;
-    "julia.format.ops" = true;
-    "julia.format.tuples" = true;
-    "julia.format.curly" = true;
-    "julia.format.calls" = true;
-    "julia.format.iterOps" = true;
-    "julia.format.comments" = true;
-    "julia.format.docs" = true;
-    "julia.format.kw" = true;
-    "julia.lint.run" = true;
-    "julia.lint.missingrefs" = true;
-    "julia.lint.call" = true;
-    "julia.lint.iter" = true;
-    "julia.lint.constif" = true;
-    "julia.lint.lazyif" = true;
-    "julia.lint.datadecl" = true;
-    "julia.lint.typeparam" = true;
-    "julia.lint.modname" = true;
-    "julia.lint.pirates" = true;
-    "julia.lint.useoffuncargs" = true;
-    "julia.lint.nothingcomp" = true;
-  };
 }])

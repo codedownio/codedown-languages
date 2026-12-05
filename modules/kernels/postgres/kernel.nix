@@ -4,6 +4,7 @@
 , displayName
 , attrs
 , extensions
+, version
 }:
 
 let
@@ -11,7 +12,7 @@ let
 
   app = python3.pkgs.buildPythonPackage {
     pname = "postgres_kernel";
-    version = "0.1";
+    inherit version;
 
     pyproject = true;
     build-system = [ python3.pkgs.setuptools ];

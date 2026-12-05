@@ -46,11 +46,11 @@ END
 
 echo "$NEW_HASHES" | python -c "$py_script"
 
-# cling-parser builds from source, so it needs the repo's hash at the same tag. Prefetching the
+# cpp-cell-parser builds from source, so it needs the repo's hash at the same tag. Prefetching the
 # archive rather than using nix-prefetch's fetchFromGitHub, whose defaults set both rev and tag
 # (rejected by current Nixpkgs); --unpack gives the NAR hash fetchFromGitHub wants.
 echo ""
-echo "Prefetching the source tree for cling-parser..."
+echo "Prefetching the source tree for cpp-cell-parser..."
 
 SRC_URL="https://github.com/codedownio/cpp-notebook-language-server/archive/v${VERSION}.tar.gz"
 SRC_BASE32=$(nix-prefetch-url --unpack --type sha256 "$SRC_URL" 2>/dev/null | tail -1)
@@ -71,7 +71,7 @@ new_hash = sys.argv[1]
 if not new_hash:
     sys.exit("nix-prefetch-url returned nothing for the source tree")
 
-with open("./cling-parser.nix") as f:
+with open("./cpp-cell-parser.nix") as f:
     contents = f.read()
 
 updated, count = re.subn(
@@ -80,10 +80,10 @@ updated, count = re.subn(
     contents,
 )
 if count != 1:
-    sys.exit("expected exactly one # SOURCE_HASH marker in cling-parser.nix, found %d" % count)
+    sys.exit("expected exactly one # SOURCE_HASH marker in cpp-cell-parser.nix, found %d" % count)
 
-with open("./cling-parser.nix", "w") as f:
+with open("./cpp-cell-parser.nix", "w") as f:
     f.write(updated)
 END
 
-echo "Updated cling-parser.nix"
+echo "Updated cpp-cell-parser.nix"

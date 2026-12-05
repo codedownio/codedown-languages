@@ -7,28 +7,28 @@
 {
   # HASHES_START
   "aarch64-linux" = fetchzip {
-    name = "typst-locate-0.1.1";
+    name = "typst-locate-0.15.1.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/typst-locate/releases/download/v0.1.1/typst-locate-0.1.1-aarch64-linux.tar.gz";
-    hash = "sha256-ciwQsNsPt3KW9rf0Z71yF0MmpKsn6wkAtbeWc7vBvX4=";
+    url = "https://github.com/codedownio/typst-locate/releases/download/v0.15.1.0/typst-locate-0.15.1.0-aarch64-linux.tar.gz";
+    hash = "sha256-+0zjGqfCVzpLrufLQpCGdzSDGe2+AHLJaVXp/BD2aT8=";
   };
   "x86_64-linux" = fetchzip {
-    name = "typst-locate-0.1.1";
+    name = "typst-locate-0.15.1.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/typst-locate/releases/download/v0.1.1/typst-locate-0.1.1-x86_64-linux.tar.gz";
-    hash = "sha256-rsgkrvwTH/DG70pF9P6BwCEzyBxqC+Ea8XBr46Nt/UA=";
+    url = "https://github.com/codedownio/typst-locate/releases/download/v0.15.1.0/typst-locate-0.15.1.0-x86_64-linux.tar.gz";
+    hash = "sha256-fIqywHlTebMbTryEtun9FdOw1ogACbgSvb4GVGclUNg=";
   };
   "x86_64-darwin" = fetchzip {
-    name = "typst-locate-0.1.1";
+    name = "typst-locate-0.15.1.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/typst-locate/releases/download/v0.1.1/typst-locate-0.1.1-x86_64-darwin.tar.gz";
-    hash = "sha256-sl+lNjKKXvKJi1kiBRlLd1A/D1CNjNegaF1B/6IjT10=";
+    url = "https://github.com/codedownio/typst-locate/releases/download/v0.15.1.0/typst-locate-0.15.1.0-x86_64-darwin.tar.gz";
+    hash = "sha256-bXcWtzxB2lTu813boPbWP+KUeQGbTxXmOmmOAWlb/wo=";
   };
   "aarch64-darwin" = fetchzip {
-    name = "typst-locate-0.1.1";
+    name = "typst-locate-0.15.1.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/typst-locate/releases/download/v0.1.1/typst-locate-0.1.1-aarch64-darwin.tar.gz";
-    hash = "sha256-u2jBkWLMRwVo7bFlvHKeGHgraSET3CP6jzYwqnYoook=";
+    url = "https://github.com/codedownio/typst-locate/releases/download/v0.15.1.0/typst-locate-0.15.1.0-aarch64-darwin.tar.gz";
+    hash = "sha256-HkOMmtTb8G7Naczsfekg7/YPJQ0oGj0kfuX7DWIMxlo=";
   };
   # HASHES_END
 }.${stdenv.hostPlatform.system}

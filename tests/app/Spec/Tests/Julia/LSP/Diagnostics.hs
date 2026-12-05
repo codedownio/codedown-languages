@@ -4,6 +4,7 @@
 module Spec.Tests.Julia.LSP.Diagnostics (tests) where
 
 import Data.String.Interpolate
+import Data.Text (Text)
 import Language.LSP.Protocol.Types
 import Spec.Tests.Julia.Common
 import Test.Sandwich as Sandwich
@@ -13,33 +14,32 @@ import TestLib.Types
 
 tests :: (LspContext context m, HasNixEnvironment context) => SpecFree context m ()
 tests = describe "Diagnostics" $ do
-  testDiagnostics'' "flags a simple missing reference" lsName "test.jl" juliaLanguageKind [i|printlnzzzz("HI")|] [] $ \diagnostics -> do
-    assertDiagnosticRanges' diagnostics [(Range (Position 0 0) (Position 0 11), Nothing, "Missing reference: printlnzzzz")]
+  testDiagnostics'' "flags a comparison against nothing" lsName "test.jl" juliaLanguageKind
+    [__i|x = 1
+         if x == nothing end
+         |] [] $ \diagnostics ->
+    assertDiagnosticRanges' diagnostics [(Range (Position 1 5) (Position 1 7), Just (InR "nothing_comparison"), "Compare against `nothing` using `isnothing` or `===`")]
 
-  testDiagnosticsLabelDesired "finds symbols from JSON3 package" lsName "test.jl" juliaLanguageKind
-    [__i|using JSON3: write
-         tup = (:car,"Mercedes","S500",5,250.1)
-         write(tup)
-         printlnzzzz("HI")
-         |]
-    ((== [(Range (Position 3 0) (Position 3 11), Nothing, "Missing reference: printlnzzzz")]) . getDiagnosticRanges')
+  -- Extending a function is only flagged as type piracy once the function resolves to the
+  -- package's, so these check that the package's symbols were indexed.
+  testDiagnostics'' "finds symbols from JSON3 package" lsName "test.jl" juliaLanguageKind
+    [__i|import JSON3: write
+         write(x::Int) = x
+         |] [] $ \diagnostics ->
+    assertDiagnosticRanges' diagnostics [(Range (Position 1 0) (Position 1 17), Just (InR "type_piracy"), typePiracyMessage)]
 
-  testDiagnosticsLabelDesired "finds symbols from Roots package" lsName "test.jl" juliaLanguageKind
-    [__i|using Roots: Bisection, find_zero
-         f(x) = exp(x) - x^4
-         find_zero(f, (8, 9), Bisection())
-         printlnzzzz("HI")
-         |]
-    ((== [(Range (Position 3 0) (Position 3 11), Nothing, "Missing reference: printlnzzzz")]) . getDiagnosticRanges')
+  testDiagnostics'' "finds symbols from Roots package" lsName "test.jl" juliaLanguageKind
+    [__i|import Roots: find_zero
+         find_zero(x::Int) = x
+         |] [] $ \diagnostics ->
+    assertDiagnosticRanges' diagnostics [(Range (Position 1 0) (Position 1 21), Just (InR "type_piracy"), typePiracyMessage)]
 
-  -- This test is tricky because symbols like "plot" actually come from RecipesBase (or something), so
-  -- it checks we're indexing such a transitive dependency.
-  testDiagnosticsLabelDesired "finds symbols from Plots package" lsName "test.jl" juliaLanguageKind
-    [__i|using Plots: plot, plot!
-         xx = range(0, 10, length=100)
-         y = sin.(xx)
-         plot(xx, y)
-         plot!(xx, y)
-         printlnzzzz("HI")
-         |]
-    ((== [(Range (Position 5 0) (Position 5 11), Nothing, "Missing reference: printlnzzzz")]) . getDiagnosticRanges')
+  -- "plot" actually comes from RecipesBase, so this checks we index a transitive dependency.
+  testDiagnostics'' "finds symbols from Plots package" lsName "test.jl" juliaLanguageKind
+    [__i|import Plots: plot
+         plot(x::Int) = x
+         |] [] $ \diagnostics ->
+    assertDiagnosticRanges' diagnostics [(Range (Position 1 0) (Position 1 16), Just (InR "type_piracy"), typePiracyMessage)]
+
+typePiracyMessage :: Text
+typePiracyMessage = "An imported function has been extended without using module defined typed arguments."

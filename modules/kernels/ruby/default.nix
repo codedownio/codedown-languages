@@ -1,5 +1,7 @@
 { lib
+, bundlerApp
 , callPackage
+, iruby
 , symlinkJoin
 
 , ruby
@@ -33,7 +35,7 @@ let
     })]
   ;
 
-  iruby = (callPackage ./iruby { inherit ruby; }).iruby;
+  irubyForRuby = iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
 
   repls = {
     irb = {
@@ -51,7 +53,7 @@ symlinkJoin {
   name = "ruby";
   paths = [
     (callPackage ./kernel.nix {
-      inherit iruby;
+      iruby = irubyForRuby;
       inherit displayName attrs extensions repls;
       version = ruby.version;
       enableVariableInspector = settings.misc.enableVariableInspector;
@@ -73,7 +75,7 @@ symlinkJoin {
     versions = {
       ruby = builtins.toString ruby.version;
       solargraph = packageOptions.solargraph.version;
-      iruby = iruby.version;
+      iruby = irubyForRuby.version;
     };
     inherit packageOptions packageSearch;
     inherit settingsSchema settings;
