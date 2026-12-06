@@ -29,6 +29,7 @@ in
         title = "Spellchecker";
         description = "Check spelling in Markdown and Typst.";
         default = true;
+        visible = false;
       };
 
       markdown.enable = mkOption {

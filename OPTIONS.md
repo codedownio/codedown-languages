@@ -56,29 +56,6 @@ true
 
 
 
-## environment\.spellchecker\.enable
-
-
-
-**Spellchecker**
-
-Check spelling in Markdown and Typst\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-
-
 ## environment\.spellchecker\.markdown\.enable
 
 
@@ -2317,8 +2294,6 @@ false
 
 ## kernels\.python3\.lsp\.pyrefly\.enable
 
-
-
 **Enable Pyrefly language server**
 
 
@@ -2337,6 +2312,8 @@ true
 
 
 ## kernels\.python3\.lsp\.pyrefly\.disableLanguageServices
+
+
 
 **Disable Pyrefly’s language services**
 
