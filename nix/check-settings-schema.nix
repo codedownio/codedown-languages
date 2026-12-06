@@ -32,7 +32,7 @@ let
     }];
   }).options;
 
-  actual = lib.mapAttrs (_: v: lib.removeAttrs v ["loc" "defaultValue"])
+  actual = lib.mapAttrs (_: v: lib.removeAttrs v ["loc" "order" "defaultValue"])
     (callPackage ./nixos-options-to-settings-schema.nix {} { componentsToDrop = 1; } options.x);
 
   expected = {

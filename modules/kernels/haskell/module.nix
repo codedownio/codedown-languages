@@ -30,6 +30,12 @@ in
         default = "ghc910";
       };
 
+      enableHlintOutput = mkOption {
+        title = "Enable hlint warnings in Jupyter kernel output. Normally you don't want this because it is provided by haskell-language-server.";
+        type = types.bool;
+        default = false;
+      };
+
       interface.attrs = mkOption {
         title = boilerplate.attrsTitle;
         description = boilerplate.attrsDescription;
@@ -61,12 +67,6 @@ in
       };
       lsp.haskell-language-server.super-debug = mkOption {
         title = "Haskell-language-server: enable verbose debug output";
-        type = types.bool;
-        default = false;
-      };
-
-      enableHlintOutput = mkOption {
-        title = "Enable hlint warnings in Jupyter kernel output. Normally you don't want this because it is provided by haskell-language-server.";
         type = types.bool;
         default = false;
       };
