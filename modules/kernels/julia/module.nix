@@ -11,7 +11,7 @@ in
   options = {
     kernels.julia = {
       enable = mkOption {
-        title = "Enable Haskell kernel";
+        title = "Enable Julia kernel";
         type = types.bool;
         default = false;
         visible = false;
