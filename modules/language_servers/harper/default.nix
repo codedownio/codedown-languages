@@ -19,9 +19,13 @@ let
   # Harper picks its parser from the document's language ID, so Markdown and Typst get one
   # entry each rather than one entry covering both extensions.
   mkConfig = { name, extensions, attrs, languageId, spellCheck }: let
+    # Relative paths resolve against the workspace root, so these persist in the user's home
     harperSettings = {
       linters.SpellCheck = spellCheck;
       linters.SplitWords = spellCheck;
+      userDictPath = ".codedown/harper/dictionary.txt";
+      fileDictPath = ".codedown/harper/file-dictionaries/";
+      ignoredLintsPath = ".codedown/harper/ignored-lints/";
     };
   in {
     inherit name extensions attrs icon;
