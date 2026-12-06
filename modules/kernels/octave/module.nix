@@ -24,6 +24,15 @@ in
         visible = false;
       };
 
+      extraJupyterConfig = mkOption {
+        title = "Extra Jupyter configuration";
+        type = types.str;
+        default = ''
+          # use Qt as the default backend for plots
+          # c.OctaveKernel.plot_settings = dict(backend='qt')
+        '';
+      };
+
       interface.attrs = mkOption {
         title = boilerplate.attrsTitle;
         description = boilerplate.attrsDescription;
@@ -35,15 +44,6 @@ in
         description = boilerplate.extensionsDescription;
         type = types.listOf types.str;
         default = ["m"];
-      };
-
-      extraJupyterConfig = mkOption {
-        title = "Extra Jupyter configuration";
-        type = types.str;
-        default = ''
-          # use Qt as the default backend for plots
-          # c.OctaveKernel.plot_settings = dict(backend='qt')
-        '';
       };
 
       misc.enableVariableInspector = mkOption {

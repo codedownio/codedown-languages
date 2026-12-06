@@ -30,6 +30,13 @@ in
         default = "julia";
       };
 
+      precompile = mkOption {
+        title = "Precompile Julia environment for faster imports";
+        description = "In some cases, precompilation can make the build fail, so turning this off can help.";
+        type = types.bool;
+        default = true;
+      };
+
       interface.attrs = mkOption {
         title = boilerplate.attrsTitle;
         description = boilerplate.attrsDescription;
@@ -41,13 +48,6 @@ in
         description = boilerplate.extensionsDescription;
         type = types.listOf types.str;
         default = ["jl"];
-      };
-
-      precompile = mkOption {
-        title = "Precompile Julia environment for faster imports";
-        description = "In some cases, precompilation can make the build fail, so turning this off can help.";
-        type = types.bool;
-        default = true;
       };
 
       lsp.LanguageServer.enable = mkOption {

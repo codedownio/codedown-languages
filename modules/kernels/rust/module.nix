@@ -74,14 +74,14 @@ in
         type = types.bool;
         default = true;
       };
-      lsp.rust-analyzer.debug = mkOption {
-        title = "Rust-analyzer: debug output";
-        type = types.bool;
-        default = false;
-      };
       lsp.rust-analyzer.typeHints = mkOption {
         title = "Rust-analyzer: type hints";
         description = "Show the inferred type of a let binding inline, after the variable name.";
+        type = types.bool;
+        default = false;
+      };
+      lsp.rust-analyzer.debug = mkOption {
+        title = "Rust-analyzer: debug output";
         type = types.bool;
         default = false;
       };
