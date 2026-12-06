@@ -5,7 +5,8 @@
 
 # Leave Harper's own spelling rule off when the hunspell spellchecker is also running,
 # so a misspelled word isn't flagged twice.
-, spellCheck ? true
+, spellCheckMarkdown ? true
+, spellCheckTypst ? true
 }:
 
 let
@@ -14,13 +15,13 @@ let
   icon = ../markdown-spellcheck-lsp/pen-alt.png;
   iconMonochrome = ../markdown-spellcheck-lsp/pen-alt.svg;
 
-  harperSettings = {
-    linters.SpellCheck = spellCheck;
-  };
-
   # Harper picks its parser from the document's language ID, so Markdown and Typst get one
   # entry each rather than one entry covering both extensions.
-  mkConfig = { name, extensions, attrs, languageId }: {
+  mkConfig = { name, extensions, attrs, languageId, spellCheck }: let
+    harperSettings = {
+      linters.SpellCheck = spellCheck;
+    };
+  in {
     inherit name extensions attrs icon;
     inherit (harper) version;
     display_name = "Harper";
@@ -35,8 +36,8 @@ let
   };
 
   configs = [
-    (mkConfig { name = "harper-markdown"; extensions = ["md" "ipynb"]; attrs = ["markdown"]; languageId = "markdown"; })
-    (mkConfig { name = "harper-typst"; extensions = ["typ"]; attrs = ["typst"]; languageId = "typst"; })
+    (mkConfig { name = "harper-markdown"; extensions = ["md" "ipynb"]; attrs = ["markdown"]; languageId = "markdown"; spellCheck = spellCheckMarkdown; })
+    (mkConfig { name = "harper-typst"; extensions = ["typ"]; attrs = ["typst"]; languageId = "typst"; spellCheck = spellCheckTypst; })
   ];
 
   meta = harper.meta // {

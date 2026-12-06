@@ -5,6 +5,8 @@ with lib;
 let
   cfg = config.environment.grammarChecker;
 
+  spellchecker = config.environment.spellchecker;
+
 in
 
 {
@@ -21,7 +23,8 @@ in
 
   config = mkIf cfg.enable {
     builtLanguageServers.harper = config.pkgs.callPackage ./. {
-      spellCheck = !config.environment.spellchecker.enable;
+      spellCheckMarkdown = !(spellchecker.enable && spellchecker.markdown.enable);
+      spellCheckTypst = !(spellchecker.enable && spellchecker.typst.enable);
     };
   };
 }
