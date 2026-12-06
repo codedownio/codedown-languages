@@ -1901,6 +1901,123 @@ true
 
 
 
+## kernels\.lua\.interface\.attrs
+
+
+
+**Notebook attributes**
+
+Notebook cells that have these attributes will match this kernel, allowing it to run the code\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[
+  "lua"
+]
+```
+
+
+
+## kernels\.lua\.interface\.extensions
+
+
+
+**File extensions**
+
+Files with these extensions will match against this kernel, allowing you to run the code as if it were a Jupyter cell\.
+
+
+
+*Type:*
+list of string
+
+
+
+*Default:*
+
+```nix
+[
+  "lua"
+]
+```
+
+
+
+## kernels\.lua\.lsp\.lua-language-server\.enable
+
+
+
+**Enable Lua language server**
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+## kernels\.lua\.lsp\.lua-language-server\.format
+
+
+
+**Enable formatting**
+
+Format Lua code with EmmyLuaCodeStyle, which is built into lua-language-server\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+## kernels\.lua\.misc\.enableVariableInspector
+
+
+
+**Enable the variable inspector**
+
+This will show a summary of the currently defined variables in the UI\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
 ## kernels\.octave\.extraJupyterConfig
 
 
@@ -2212,8 +2329,6 @@ one of “off”, “basic”, “standard”, “strict”, “recommended”, 
 
 ## kernels\.python3\.lsp\.flake8\.enable
 
-
-
 **Enable Flake8 language server**
 
 
@@ -2337,6 +2452,8 @@ true
 
 
 ## kernels\.python3\.lsp\.pyrefly\.disableLanguageServices
+
+
 
 **Disable Pyrefly’s language services**
 

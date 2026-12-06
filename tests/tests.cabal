@@ -1,6 +1,6 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.39.1.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -104,13 +104,13 @@ executable tests
       Spec.Tests.Cpp.LSP.Hovers
       Spec.Tests.Exporters
       Spec.Tests.Go
-      Spec.Tests.GrammarChecker
       Spec.Tests.Go.Common
       Spec.Tests.Go.LSP
       Spec.Tests.Go.LSP.Completion
       Spec.Tests.Go.LSP.Diagnostics
       Spec.Tests.Go.LSP.Formatting
       Spec.Tests.Go.LSP.Hovers
+      Spec.Tests.GrammarChecker
       Spec.Tests.Haskell
       Spec.Tests.Haskell.Common
       Spec.Tests.Haskell.Info
@@ -153,6 +153,15 @@ executable tests
       Spec.Tests.Julia.LSP.Hovers
       Spec.Tests.Julia.VariableInspector
       Spec.Tests.Lean4
+      Spec.Tests.Lua
+      Spec.Tests.Lua.Common
+      Spec.Tests.Lua.Display
+      Spec.Tests.Lua.LSP
+      Spec.Tests.Lua.LSP.Completion
+      Spec.Tests.Lua.LSP.Diagnostics
+      Spec.Tests.Lua.LSP.Formatting
+      Spec.Tests.Lua.LSP.Hovers
+      Spec.Tests.Lua.VariableInspector
       Spec.Tests.Octave
       Spec.Tests.Octave.VariableInspector
       Spec.Tests.Postgres
