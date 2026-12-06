@@ -33,6 +33,121 @@ string (nix)
 
 
 
+## environment\.grammarChecker\.enable
+
+
+
+**Grammar checker**
+
+Check grammar in Markdown and Typst with Harper\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+## environment\.spellchecker\.markdown\.enable
+
+
+
+**Spellcheck Markdown**
+
+Check spelling in Markdown files and notebooks (\.md, \.ipynb)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+## environment\.spellchecker\.typst\.enable
+
+
+
+**Spellcheck Typst**
+
+Check spelling in Typst files (\.typ)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+
+
+## environment\.spellchecker\.typst\.checkBlockComments
+
+
+
+**Include block comments**
+
+Also check the prose inside Typst block comments (/\* … \*/)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## environment\.spellchecker\.typst\.checkLineComments
+
+
+
+**Include line comments**
+
+Also check the prose inside Typst line comments (// …)\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## exporters\.latex\.engine
 
 
@@ -2179,8 +2294,6 @@ false
 
 ## kernels\.python3\.lsp\.pyrefly\.enable
 
-
-
 **Enable Pyrefly language server**
 
 
@@ -2312,6 +2425,8 @@ true
 
 
 ## kernels\.python3\.lsp\.pyright\.typeCheckingMode
+
+
 
 **Pyright type checking mode**
 
@@ -2950,98 +3065,6 @@ one of “nodejs”, “nodejs_22”, “nodejs_24”
 
 ```nix
 "nodejs"
-```
-
-
-
-## language-servers\.spellchecker\.markdown\.enable
-
-
-
-**Check Markdown**
-
-Include the Markdown spellchecker (\.md, \.ipynb)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-
-
-## language-servers\.spellchecker\.typst\.enable
-
-
-
-**Check Typst**
-
-Include the Typst spellchecker (\.typ)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-
-
-## language-servers\.spellchecker\.typst\.checkBlockComments
-
-
-
-**Check Typst block comments**
-
-Spellcheck the prose inside Typst block comments (/\* … \*/)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
-
-
-
-## language-servers\.spellchecker\.typst\.checkLineComments
-
-
-
-**Check Typst line comments**
-
-Spellcheck the prose inside Typst line comments (// …)\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
 ```
 
 

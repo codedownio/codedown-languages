@@ -63,10 +63,6 @@ codedown.makeEnvironment {
 
   kernels.lean4.enable = true;
 
-  ### Language servers ###
-
-  language-servers.spellchecker.enable = true;
-
   ### Shells ###
 
   shells.bash.enable = true;

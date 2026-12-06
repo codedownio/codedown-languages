@@ -1,0 +1,55 @@
+{ callPackage
+, lib
+
+, harper
+
+# Leave Harper's own spelling rule off when the hunspell spellchecker is also running,
+# so a misspelled word isn't flagged twice.
+, spellCheckMarkdown ? true
+, spellCheckTypst ? true
+}:
+
+let
+  common = callPackage ../../kernels/common.nix {};
+
+  icon = ../markdown-spellcheck-lsp/pen-alt.png;
+  iconMonochrome = ../markdown-spellcheck-lsp/pen-alt.svg;
+
+  # Harper picks its parser from the document's language ID, so Markdown and Typst get one
+  # entry each rather than one entry covering both extensions.
+  mkConfig = { name, extensions, attrs, languageId, spellCheck }: let
+    harperSettings = {
+      linters.SpellCheck = spellCheck;
+    };
+  in {
+    inherit name extensions attrs icon;
+    inherit (harper) version;
+    display_name = "Harper";
+    description = "Grammar checking with Harper";
+    icon_monochrome = iconMonochrome;
+    type = "stream";
+    notebook_suffix = ".grammar";
+    args = ["${harper}/bin/harper-ls" "--stdio"];
+    initialization_options = harperSettings;
+    workspace_configuration.harper-ls = harperSettings;
+    language_id = languageId;
+  };
+
+  configs = [
+    (mkConfig { name = "harper-markdown"; extensions = ["md" "ipynb"]; attrs = ["markdown"]; languageId = "markdown"; spellCheck = spellCheckMarkdown; })
+    (mkConfig { name = "harper-typst"; extensions = ["typ"]; attrs = ["typst"]; languageId = "typst"; spellCheck = spellCheckTypst; })
+  ];
+
+  meta = harper.meta // {
+    inherit icon iconMonochrome;
+    displayName = "Harper ${harper.version}";
+    category = "Language servers";
+  };
+
+in
+
+(common.writeTextDirWithMeta meta "lib/codedown/language-servers/codedown-harper.yaml" (lib.generators.toYAML {} configs)).overrideAttrs (_old: {
+  passthru = {
+    languageServerNames = map (x: x.name) configs;
+  };
+})
