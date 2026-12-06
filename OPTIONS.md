@@ -60,9 +60,9 @@ true
 
 
 
-**Check Markdown spelling**
+**Spellcheck Markdown**
 
-Include the Markdown spellchecker (\.md, \.ipynb)\.
+Check spelling in Markdown files and notebooks (\.md, \.ipynb)\.
 
 
 
@@ -83,9 +83,9 @@ true
 
 
 
-**Check Typst spelling**
+**Spellcheck Typst**
 
-Include the Typst spellchecker (\.typ)\.
+Check spelling in Typst files (\.typ)\.
 
 
 
@@ -106,9 +106,9 @@ true
 
 
 
-**Check Typst block comments**
+**Include block comments**
 
-Spellcheck the prose inside Typst block comments (/\* … \*/)\.
+Also check the prose inside Typst block comments (/\* … \*/)\.
 
 
 
@@ -129,9 +129,9 @@ false
 
 
 
-**Check Typst line comments**
+**Include line comments**
 
-Spellcheck the prose inside Typst line comments (// …)\.
+Also check the prose inside Typst line comments (// …)\.
 
 
 

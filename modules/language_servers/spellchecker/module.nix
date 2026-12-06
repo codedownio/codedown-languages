@@ -34,29 +34,29 @@ in
 
       markdown.enable = mkOption {
         type = types.bool;
-        title = "Check Markdown spelling";
-        description = "Include the Markdown spellchecker (.md, .ipynb).";
+        title = "Spellcheck Markdown";
+        description = "Check spelling in Markdown files and notebooks (.md, .ipynb).";
         default = true;
       };
 
       typst.enable = mkOption {
         type = types.bool;
-        title = "Check Typst spelling";
-        description = "Include the Typst spellchecker (.typ).";
+        title = "Spellcheck Typst";
+        description = "Check spelling in Typst files (.typ).";
         default = true;
       };
 
       typst.checkLineComments = mkOption {
         type = types.bool;
-        title = "Check Typst line comments";
-        description = "Spellcheck the prose inside Typst line comments (// ...).";
+        title = "Include line comments";
+        description = "Also check the prose inside Typst line comments (// ...).";
         default = false;
       };
 
       typst.checkBlockComments = mkOption {
         type = types.bool;
-        title = "Check Typst block comments";
-        description = "Spellcheck the prose inside Typst block comments (/* ... */).";
+        title = "Include block comments";
+        description = "Also check the prose inside Typst block comments (/* ... */).";
         default = false;
       };
     };
