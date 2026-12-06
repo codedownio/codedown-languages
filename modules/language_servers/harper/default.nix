@@ -3,8 +3,9 @@
 
 , harper
 
-# Leave Harper's own spelling rule off when the hunspell spellchecker is also running,
-# so a misspelled word isn't flagged twice.
+# Leave Harper's own spelling rules off when the hunspell spellchecker is also running,
+# so a misspelled word isn't flagged twice. SplitWords counts: it flags unknown words that
+# split into two dictionary words, so plain typos get suggestions like "mi spelled".
 , spellCheckMarkdown ? true
 , spellCheckTypst ? true
 }:
@@ -20,6 +21,7 @@ let
   mkConfig = { name, extensions, attrs, languageId, spellCheck }: let
     harperSettings = {
       linters.SpellCheck = spellCheck;
+      linters.SplitWords = spellCheck;
     };
   in {
     inherit name extensions attrs icon;
