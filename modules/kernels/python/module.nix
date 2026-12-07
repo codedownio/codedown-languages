@@ -226,6 +226,13 @@ in
           patches = (old.patches or []) ++ [ ./ipykernel-reply-through-shell-stream.patch ];
         });
 
+        # A client that closes its connection while the adapter greets it ends the adapter's
+        # accept thread, so no later debug session can attach.
+        # https://github.com/microsoft/debugpy/pull/2113
+        debugpy = pyPrev.debugpy.overridePythonAttrs (old: {
+          patches = (old.patches or []) ++ [ ./debugpy-keep-accepting-clients.patch ];
+        });
+
         # Every pylint primer test drives one shared PRIMER_DIRECTORY and reads back the
         # comment.txt it writes there, so the pytest-xdist workers overwrite each other's
         # output and one of them reads an empty file. They only run on the single
@@ -252,6 +259,11 @@ in
           ipykernel = pyPrev.ipykernel.overridePythonAttrs (old: {
             doCheck = false;
             patches = (old.patches or []) ++ [ ./ipykernel-reply-through-shell-stream.patch ];
+          });
+
+          debugpy = pyPrev.debugpy.overridePythonAttrs (old: {
+            doCheck = false;
+            patches = (old.patches or []) ++ [ ./debugpy-keep-accepting-clients.patch ];
           });
 
           # On PyPy, pyzmq builds and runs against cffi rather than Cython, but nixpkgs
