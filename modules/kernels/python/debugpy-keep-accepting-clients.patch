@@ -1,0 +1,107 @@
+Backport of microsoft/debugpy#2113, the fix for microsoft/debugpy#1308 (open upstream; no release
+carries it yet).
+
+The adapter accepts clients on a single thread and runs the whole Client constructor on it. If
+the client has already closed the connection, a write in the constructor raises, nothing catches
+it, and the accept thread ends. The listener stays open, so later clients connect but are never
+accepted, and debugging is dead until the kernel restarts. ipykernel hits this when its debugpy
+socket reconnects on its own after a "disconnect" and then closes the stray connection, so the
+next "initialize" never gets a reply.
+
+diff --git a/src/debugpy/adapter/clients.py b/src/debugpy/adapter/clients.py
+index f2fd81484..fe06340fd 100644
+--- a/src/debugpy/adapter/clients.py
++++ b/src/debugpy/adapter/clients.py
+@@ -92,24 +92,32 @@ def __init__(self, sock):
+             session.client = self
+             session.register()
+ 
+-        # For the transition period, send the telemetry events with both old and new
+-        # name. The old one should be removed once the new one lights up.
+-        self.channel.send_event(
+-            "output",
+-            {
+-                "category": "telemetry",
+-                "output": "ptvsd",
+-                "data": {"packageVersion": debugpy.__version__},
+-            },
+-        )
+-        self.channel.send_event(
+-            "output",
+-            {
+-                "category": "telemetry",
+-                "output": "debugpy",
+-                "data": {"packageVersion": debugpy.__version__},
+-            },
+-        )
++        try:
++            # For the transition period, send the telemetry events with both old and
++            # new name. The old one should be removed once the new one lights up.
++            self.channel.send_event(
++                "output",
++                {
++                    "category": "telemetry",
++                    "output": "ptvsd",
++                    "data": {"packageVersion": debugpy.__version__},
++                },
++            )
++            self.channel.send_event(
++                "output",
++                {
++                    "category": "telemetry",
++                    "output": "debugpy",
++                    "data": {"packageVersion": debugpy.__version__},
++                },
++            )
++        except messaging.JsonIOError:
++            # Client closed connection before we could send these events - this can
++            # happen when something only checks whether the port is open, e.g.
++            # "nc -z". It's not an error, and the reader thread of the channel will
++            # handle the disconnect and end the session, so just bail out.
++            log.info("{0} disconnected before the initial events were sent.", self)
++            return
+         sessions.report_sockets()
+ 
+     def propagate_after_start(self, event):
+@@ -740,12 +748,15 @@ def report_sockets(self):
+             if listener is not None
+             for (host, port) in [sockets.get_address(listener)]
+         ]
+-        self.channel.send_event(
+-            "debugpySockets",
+-            {
+-                "sockets": socks
+-            },
+-        )
++        try:
++            self.channel.send_event(
++                "debugpySockets",
++                {"sockets": socks},
++            )
++        except messaging.JsonIOError:
++            # The caller can be handling a request from another client, which
++            # shouldn't fail just because this one has disconnected.
++            log.info("Not reporting sockets to {0}, because it has disconnected.", self)
+ 
+     def notify_of_subprocess(self, conn):
+         log.info("{1} is a subprocess of {0}.", self, conn)
+diff --git a/src/debugpy/common/sockets.py b/src/debugpy/common/sockets.py
+index aecb6d838..fec9e1a5e 100644
+--- a/src/debugpy/common/sockets.py
++++ b/src/debugpy/common/sockets.py
+@@ -173,7 +173,14 @@ def accept_worker():
+                 other_host,
+                 other_port,
+             )
+-            handler(sock)
++            try:
++                handler(sock)
++            except Exception:
++                # If this exception ended the loop, the listener would stay open, and
++                # new connections would be queued but never accepted. Drop just this
++                # connection, and continue accepting connections.
++                log.swallow_exception("Failed to accept incoming {0} connection:", name)
++                close_socket(sock)
+ 
+     thread = threading.Thread(target=accept_worker)
+     thread.daemon = True
