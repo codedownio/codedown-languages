@@ -69,6 +69,8 @@ common.writeTextDirWithMetaAndPassthru gopls.meta passthru "lib/codedown/languag
   # them is just this flag -- no extra tool in the closure either way.
   initialization_options = {
     gofumpt = settings.formatter == "gofumpt";
+  } // lib.optionalAttrs settings.staticcheck {
+    staticcheck = true;
   };
   language_id = "go";
 }])

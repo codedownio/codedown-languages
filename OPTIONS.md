@@ -1125,6 +1125,29 @@ one of “gofmt”, “gofumpt”
 
 
 
+## kernels\.go\.lsp\.gopls\.staticcheck
+
+
+
+**Gopls: all staticcheck analyzers**
+
+Run every staticcheck analyzer, not just the subset gopls enables by default\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## kernels\.go\.lsp\.gopls\.super-debug
 
 
