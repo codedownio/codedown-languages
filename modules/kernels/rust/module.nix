@@ -80,6 +80,12 @@ in
         type = types.bool;
         default = false;
       };
+      lsp.rust-analyzer.clippy = mkOption {
+        title = "Rust-analyzer: run clippy on save";
+        description = "Check with clippy instead of cargo check, so its lints show up as diagnostics.";
+        type = types.bool;
+        default = false;
+      };
       lsp.rust-analyzer.debug = mkOption {
         title = "Rust-analyzer: debug output";
         type = types.bool;

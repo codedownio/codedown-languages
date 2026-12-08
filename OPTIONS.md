@@ -2866,6 +2866,29 @@ true
 
 
 
+## kernels\.rust\.lsp\.rust-analyzer\.clippy
+
+
+
+**Rust-analyzer: run clippy on save**
+
+Check with clippy instead of cargo check, so its lints show up as diagnostics\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
 ## kernels\.rust\.lsp\.rust-analyzer\.debug
 
 

@@ -117,7 +117,7 @@ let
       "lruCapacity" = null;
       "checkOnSave" = {
         "enable" = true;
-        "command" = "check";
+        "command" = if settings.clippy then "clippy" else "check";
         "extraArgs" = [];
         "features" = [];
         "overrideCommand" = [];
@@ -198,14 +198,14 @@ let
       };
     };
     env = {
-      "PATH" = lib.makeBinPath [
+      "PATH" = lib.makeBinPath ([
         coreutils
         rust.packages.stable.cargo
         # rust-analyzer shells out to rustfmt for textDocument/formatting, finding it on
         # PATH. Without this, formatting is advertised but every request fails.
         rust.packages.stable.rustfmt
         gcc.out
-      ];
+      ] ++ lib.optionals settings.clippy [rust.packages.stable.clippy]);
 
       # "RA_LOG" = "rust_analyzer=info";
     } // lib.optionalAttrs preIndex {
