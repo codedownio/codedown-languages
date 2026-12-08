@@ -1,5 +1,6 @@
 { callPackage
 , coreutils
+, flock
 , gnutar
 , lib
 , libiconv
@@ -213,8 +214,19 @@ evcxr.overrideAttrs (oldAttrs: {
           # Skipped when already set: evcxr re-execs itself through this wrapper,
           # and a second build directory would deadlock the two on cargo's lock.
           if [ -z "''${EVCXR_TMPDIR:-}" ]; then
-            EVCXR_TMPDIR=$(${coreutils}/bin/mktemp -d "''${TMPDIR:-/tmp}/evcxr-build-XXXXXX")
+            tmp=''${TMPDIR:-/tmp}
+
+            # evcxr never deletes a dir it was given; a free .lock marks one whose kernel died
+            exec 8>"$tmp/evcxr-build.$UID.lock"
+            ${flock}/bin/flock 8
+            for d in "$tmp"/evcxr-build-*/; do
+              [ -O "$d" ] && ${flock}/bin/flock -n "$d.lock" ${coreutils}/bin/rm -rf "$d" || :
+            done
+            EVCXR_TMPDIR=$(${coreutils}/bin/mktemp -d "$tmp/evcxr-build-XXXXXX")
             export EVCXR_TMPDIR
+            exec 9>"$EVCXR_TMPDIR/.lock"
+            ${flock}/bin/flock 9
+            exec 8>&-
 
             # Unpacking restores the mtimes cargo compares against.
             ${gnutar}/bin/tar -xf ${prebuiltBuildDir}/build-dir.tar -C "$EVCXR_TMPDIR"
