@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+
+# GC-roots what codedown-languages development and testing need, so nix-collect-garbage doesn't
+# throw away expensive builds. With keep-outputs and keep-derivations (both needed, see the check
+# below), rooting a built output also keeps everything that went into building it.
+#
+# Usage: dev-build-gc-roots [--build] [--head]
+#   By default, only outputs that are already built get rooted. --build builds the rest too.
+#   --head roots the HEAD commit rather than the working tree, such as what CI built from it.
+
+set -eo pipefail
+
+SCRIPTDIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+cd "$SCRIPTDIR/.."
+
+BUILD_MISSING=""
+FLAKE=.
+TESTS_FLAKE=./tests
+for arg in "$@"; do
+  case "$arg" in
+    --build) BUILD_MISSING=t ;;
+    --head)
+      REV=$(git rev-parse HEAD)
+      FLAKE="git+file://$PWD?rev=$REV"
+      TESTS_FLAKE="git+file://$PWD?rev=$REV&dir=tests"
+      ;;
+    *) >&2 echo "Unknown argument: $arg"; exit 1 ;;
+  esac
+done
+
+for setting in keep-outputs keep-derivations; do
+  if [[ "$(nix config show "$setting")" != "true" ]]; then
+    >&2 echo "$setting is not enabled, so roots wouldn't keep build dependencies; set it in nix.conf"
+    exit 1
+  fi
+done
+
+SYSTEM=$(nix config show system)
+ROOTS=gcroots
+rm -rf "$ROOTS"
+mkdir -p "$ROOTS/sample_environments"
+
+# Roots an installable's output at a link under $ROOTS, if it's built
+root_out() {
+  local out=$1 key=$2 installable=$3
+  if [[ -e "$out" ]]; then
+    nix-store --add-root "$ROOTS/$key" --indirect --realise "$out" > /dev/null
+    echo "Rooted $key"
+  elif [[ -n "$BUILD_MISSING" ]]; then
+    echo "Building $key"
+    nix build "$installable" -o "$ROOTS/$key"
+  else
+    echo "Skipped $key (not built; pass --build to build it)"
+  fi
+}
+
+echo "Rooting the dev shells"
+nix build "$FLAKE#devShells.$SYSTEM.default" -o "$ROOTS/dev_shell"
+nix build "$TESTS_FLAKE#devShells.$SYSTEM.default" -o "$ROOTS/dev_shell_tests"
+
+# One evaluation yields the output path of every sample environment
+echo "Evaluating the sample environments"
+nix eval --json "$FLAKE#packages.$SYSTEM" --apply '
+  ps: let prefix = "sample_environment_"; len = builtins.stringLength prefix; in
+    builtins.listToAttrs (map (n: { name = builtins.substring len 1000 n; value = ps.${n}.outPath; })
+      (builtins.filter (n: builtins.substring 0 len n == prefix) (builtins.attrNames ps)))
+' | jq -r 'to_entries[] | "\(.key) \(.value)"' | while read -r name out; do
+  root_out "$out" "sample_environments/$name" "$FLAKE#sample_environment_$name"
+done
+
+for attr in packageSearch jupyter-runner ui_metadata_farm; do
+  root_out "$(nix eval --raw "$FLAKE#$attr.outPath")" "$attr" "$FLAKE#$attr"
+done
+
+echo "Evaluating the test runner"
+root_out "$(nix eval --raw "$TESTS_FLAKE#tests.outPath")" tests "$TESTS_FLAKE#tests"
