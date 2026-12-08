@@ -2,6 +2,7 @@
 
 module Spec.Tests.Rust (tests) where
 
+import Control.Lens ((^.))
 import Control.Monad (unless)
 import Control.Monad.IO.Class (liftIO)
 import Data.Aeson as A
@@ -9,10 +10,13 @@ import Data.String.Interpolate
 import qualified Data.List as L
 import qualified Data.Text as T
 import qualified Data.Vector as V
+import qualified Language.LSP.Protocol.Lens as LSP
+import Language.LSP.Protocol.Types
 import Safe
 import System.FilePath ((</>))
 import Test.Sandwich as Sandwich
 import TestLib.JupyterRunnerContext
+import TestLib.LSP
 import TestLib.NixEnvironmentContext
 import TestLib.NixTypes
 import TestLib.TestSearchers
@@ -54,6 +58,11 @@ tests = describe "Rust" $ do
       VariableInspector.tests "rust"
 
     LSP.tests
+
+  introduceNixEnvironment [clippyKernelSpec] [] "Rust (clippy)" $ introduceJupyterRunner $
+    testDiagnosticsLabelDesired "rust-analyzer runs clippy on save" "rust-analyzer" "test.rs" LanguageKind_Rust
+      [__i|pub fn f(x: u8) -> bool { x == x }|]
+      (any ((== Just "clippy") . (^. LSP.source)))
 
   -- Data-science crates (polars, ndarray, plotters, smartcore) pull in native
   -- dependencies that evcxr must compile at runtime. plotters in particular
@@ -103,6 +112,12 @@ kernelSpec = NixKernelSpec {
   , nixKernelExtraConfig = Just [
       "lsp.rust-analyzer.debug = true"
       ]
+  }
+
+clippyKernelSpec :: NixKernelSpec
+clippyKernelSpec = kernelSpec {
+  nixKernelPackages = []
+  , nixKernelExtraConfig = Just ["lsp.rust-analyzer.clippy = true"]
   }
 
 -- | The same data-science crates as the rust sample environment.
