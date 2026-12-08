@@ -49,6 +49,12 @@ with lib;
         type = types.enum ["gofmt" "gofumpt"];
         default = "gofmt";
       };
+      lsp.gopls.staticcheck = mkOption {
+        title = "Gopls: all staticcheck analyzers";
+        description = "Run every staticcheck analyzer, not just the subset gopls enables by default.";
+        type = types.bool;
+        default = false;
+      };
       lsp.gopls.debug = mkOption {
         title = "Gopls: enable debug output";
         type = types.bool;

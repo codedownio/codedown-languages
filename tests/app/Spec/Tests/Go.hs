@@ -3,10 +3,15 @@
 
 module Spec.Tests.Go (tests) where
 
+import Control.Lens ((^.))
 import Data.String.Interpolate
 import Data.Text (Text)
+import qualified Language.LSP.Protocol.Lens as LSP
+import Language.LSP.Protocol.Types (LanguageKind(..))
+import Spec.Tests.Go.Common
 import Test.Sandwich as Sandwich
 import TestLib.JupyterRunnerContext
+import TestLib.LSP
 import TestLib.NixEnvironmentContext
 import TestLib.NixTypes
 import TestLib.TestSearchers
@@ -22,6 +27,10 @@ tests = describe "Go" $ do
 
   goTests "go_1_26"
   goTests "go_1_27"
+
+  introduceNixEnvironment [staticcheckKernelSpec] [] "Go (staticcheck)" $ introduceJupyterRunner $
+    testDiagnosticsLabelDesired "gopls: staticcheck reports ST1005" lsName "test.go" LanguageKind_Go capitalizedErrorCode
+      (any ((== Just "ST1005") . (^. LSP.source)))
 
 goTests :: Text -> LanguageSpec
 goTests goPackage = introduceNixEnvironment [kernelSpecWithLsp goPackage] [] [i|Go (#{goPackage})|] $ introduceJupyterRunner $ do
@@ -49,6 +58,17 @@ kernelSpecWithLsp goPackage = NixKernelSpec {
       , [i|goPackage = "#{goPackage}"|]
       ]
   }
+
+staticcheckKernelSpec :: NixKernelSpec
+staticcheckKernelSpec = spec { nixKernelExtraConfig = (++ ["lsp.gopls.staticcheck = true"]) <$> nixKernelExtraConfig spec }
+  where spec = kernelSpecWithLsp "go_1_27"
+
+capitalizedErrorCode :: Text
+capitalizedErrorCode = [__i|package main
+                            import ("errors"; "fmt")
+                            func main() {
+                            fmt.Println(errors.New("Something failed"))
+                            }|]
 
 main :: IO ()
 main = jupyterMain tests
