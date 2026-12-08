@@ -248,7 +248,7 @@ true
 
 **TeX Live scheme**
 
-The TeX Live scheme to use, as an attribute of pkgs\.texlive\.pkgs\.\*
+The TeX Live scheme to use\.
 
 
 
@@ -271,7 +271,7 @@ one of “scheme-small”, “scheme-medium”, “scheme-full”
 
 **TeX Live scheme**
 
-The TeX Live scheme to use, as an attribute of pkgs\.texlive\.combined\.\*
+The TeX Live scheme to use\.
 
 
 
@@ -317,7 +317,7 @@ one of “pdflatex”, “xelatex”, “lualatex”
 
 **TeX Live scheme**
 
-The TeX Live scheme to use, as an attribute of pkgs\.texlive\.pkgs\.\*
+The TeX Live scheme to use\.
 
 
 

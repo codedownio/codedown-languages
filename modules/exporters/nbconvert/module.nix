@@ -37,14 +37,14 @@ with lib;
         ];
         default = "scheme-full";
         title = "TeX Live scheme";
-        description = "The TeX Live scheme to use, as an attribute of pkgs.texlive.combined.*";
+        description = "The TeX Live scheme to use.";
       };
     };
   };
 
   config = mkIf config.exporters.nbconvert.enable {
     builtExporters.nbconvert = config.pkgs.callPackage ./default.nix {
-      texliveScheme = config.pkgs.texlive.combined.${config.exporters.nbconvert.texliveScheme};
+      texliveScheme = import ../texlive.nix config.pkgs config.exporters.nbconvert.texliveScheme;
 
       settings = config.exporters.nbconvert;
       settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.exporters.nbconvert;

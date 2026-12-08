@@ -21,7 +21,7 @@ with lib;
         ];
         default = "scheme-medium";
         title = "TeX Live scheme";
-        description = "The TeX Live scheme to use, as an attribute of pkgs.texlive.pkgs.*";
+        description = "The TeX Live scheme to use.";
       };
 
       engine = mkOption {
@@ -54,12 +54,7 @@ with lib;
 
   config = mkIf config.exporters.latex.enable {
     builtExporters.latex = config.pkgs.callPackage ./default.nix {
-      # latexmk runs the compile; cm-super provides the Type1 TS1 fonts
-      texliveToUse = config.pkgs.texlive.withPackages (ps: [
-        ps.${config.exporters.latex.texliveScheme}
-        ps.latexmk
-        ps.cm-super
-      ]);
+      texliveToUse = import ../texlive.nix config.pkgs config.exporters.latex.texliveScheme;
 
       settings = config.exporters.latex;
       settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.exporters.latex;

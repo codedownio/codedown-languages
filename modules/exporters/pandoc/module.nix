@@ -21,7 +21,7 @@ with lib;
         ];
         default = "scheme-full";
         title = "TeX Live scheme";
-        description = "The TeX Live scheme to use, as an attribute of pkgs.texlive.pkgs.*";
+        description = "The TeX Live scheme to use.";
       };
 
       engine = mkOption {
@@ -35,12 +35,7 @@ with lib;
 
   config = mkIf config.exporters.pandoc.enable {
     builtExporters.pandoc = config.pkgs.callPackage ./default.nix {
-      # latexmk runs the compile; cm-super provides the Type1 TS1 fonts
-      texliveScheme = config.pkgs.texlive.withPackages (ps: [
-        ps.${config.exporters.pandoc.texliveScheme}
-        ps.latexmk
-        ps.cm-super
-      ]);
+      texliveScheme = import ../texlive.nix config.pkgs config.exporters.pandoc.texliveScheme;
 
       settings = config.exporters.pandoc;
       settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.exporters.pandoc;
