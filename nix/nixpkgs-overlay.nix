@@ -3,6 +3,10 @@
 , symlinkJoin
 
 , searcher
+, searcherForNixpkgs
+
+# The Nixpkgs source this overlay is applied to, which lets its searcher index at build time
+, nixpkgsSrc ? null
 
 , name ? "nixpkgs-environment"
 }:
@@ -90,7 +94,12 @@ let
 in
 
 self: _super: {
-  packageSearch = searcher self;
+  packageSearch = if nixpkgsSrc == null then searcher self else searcherForNixpkgs {
+    path = nixpkgsSrc;
+    inherit (self.stdenv.hostPlatform) system;
+    allowUnfree = self.config.allowUnfree;
+    allowInsecure = self.config ? allowInsecurePredicate;
+  };
 
   makeEnvironment = config:
     let

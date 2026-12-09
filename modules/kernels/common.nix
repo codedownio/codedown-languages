@@ -96,20 +96,10 @@ rec {
 
   searcher = packages: (callPackage ../tools/sqlite-indexer { inherit packages; }).searcher;
   searcher' = args: (callPackage ../tools/sqlite-indexer args).searcher;
+  searcherForNixpkgs = nixpkgs: (callPackage ../tools/sqlite-indexer { inherit nixpkgs; }).searcher;
 
   lexicographyVersionNumber = lexicographyVersionNumber' 5 3;
-  lexicographyVersionNumber' = maxComponents: componentLength: s:
-    let
-      parts = splitString "." s;
-      componentsToAdd = maxComponents - length parts;
-      withMaxComponents = map padLeftZeros (parts ++ (replicate componentsToAdd "0"));
-
-      replicate = remaining: x: if remaining <= 0 then [] else [x] ++ (replicate (remaining - 1) x);
-
-      replicateStr = remaining: x: if remaining <= 0 then "" else x + (replicateStr (remaining - 1) x);
-      padLeftZeros = s: (replicateStr (componentLength - stringLength s) "0") + s;
-    in
-      concatStrings withMaxComponents;
+  lexicographyVersionNumber' = import ../../nix/lexicography-version-number.nix { inherit lib; };
 
   packageName = p: if lib.isString p then p else p.name;
 }

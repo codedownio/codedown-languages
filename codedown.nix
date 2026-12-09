@@ -79,7 +79,11 @@ rec {
   # Exposed for consumers to pin and use to gather metadata from other channels like Nixpkgs
   chooseMeta = callPackage ./nix/choose-meta.nix {};
 
-  nixpkgsOverlay = callPackage ./nix/nixpkgs-overlay.nix { inherit searcher; };
+  nixpkgsOverlay = nixpkgsOverlayFor null;
+  nixpkgsOverlayFor = nixpkgsSrc: callPackage ./nix/nixpkgs-overlay.nix {
+    inherit searcher nixpkgsSrc;
+    inherit (common) searcherForNixpkgs;
+  };
 
   importChannel = {
     bootstrapNixpkgs ? null,
@@ -88,7 +92,7 @@ rec {
   }:
     let
       imported = import channel;
-      overlays = [nixpkgsOverlay];
+      overlays = [(nixpkgsOverlayFor channel)];
     in
       # Import codedown-languages
       if (builtins.isFunction imported && builtins.hasAttr "isCodeDown" (builtins.functionArgs imported)) then imported ({ inherit system; } // lib.optionalAttrs (bootstrapNixpkgs != null) { inherit (bootstrapNixpkgs) fetchFromGitHub; })
