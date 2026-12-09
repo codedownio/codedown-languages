@@ -12,7 +12,7 @@ buildGoModule rec {
     repo = "go-notebook-language-server";
     rev = "v${version}";
     # SOURCE_HASH: rewritten by ./gnls-update.sh, which looks for this comment.
-    hash = "sha256-AWsTD5h5xEXJC4eZIN2TyQKsLX++zg4/TA/RM6XpEcA=";
+    hash = "sha256-cCbohvZ31E1zRY7bAYWeFA/w6lgaWsax6lU5C5eO1PU=";
   };
 
   sourceRoot = "${src.name}/go-parser";

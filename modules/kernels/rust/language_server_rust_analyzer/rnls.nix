@@ -21,28 +21,28 @@
 {
   # HASHES_START
   "aarch64-linux" = fetchzip {
-    name = "rust-notebook-language-server-0.2.15.0";
+    name = "rust-notebook-language-server-0.2.16.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.15.0/rust-notebook-language-server-0.2.15.0-aarch64-linux.tar.gz";
-    hash = "sha256-SOKKcMP6Far26uvxjBbTtJRyq4GrXFG26QlbIzCW5Nc=";
+    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.16.0/rust-notebook-language-server-0.2.16.0-aarch64-linux.tar.gz";
+    hash = "sha256-RlyMWca9Z0t1Zmjr2QfQuzctA+54TtXrt1peNaLZ7fU=";
   };
   "x86_64-linux" = fetchzip {
-    name = "rust-notebook-language-server-0.2.15.0";
+    name = "rust-notebook-language-server-0.2.16.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.15.0/rust-notebook-language-server-0.2.15.0-x86_64-linux.tar.gz";
-    hash = "sha256-hKPuS6OhAtI+ZrGO0Gc8cW0jykIN3/b2m5MaH7xH5aY=";
+    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.16.0/rust-notebook-language-server-0.2.16.0-x86_64-linux.tar.gz";
+    hash = "sha256-uckgwunnjsNkFKHez01VE0AL5TTuzcELFZ5X2crNWXA=";
   };
   "x86_64-darwin" = fetchzip {
-    name = "rust-notebook-language-server-0.2.15.0";
+    name = "rust-notebook-language-server-0.2.16.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.15.0/rust-notebook-language-server-0.2.15.0-x86_64-darwin.tar.gz";
-    hash = "sha256-TC8B7Mi2obMLha6E0IZO157lwF6eGxyhJAyNM0sOJbA=";
+    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.16.0/rust-notebook-language-server-0.2.16.0-x86_64-darwin.tar.gz";
+    hash = "sha256-7o25hCg0IBDwlud0XQas9w8KA98wFzrCzMHxMM90pYQ=";
   };
   "aarch64-darwin" = fetchzip {
-    name = "rust-notebook-language-server-0.2.15.0";
+    name = "rust-notebook-language-server-0.2.16.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.15.0/rust-notebook-language-server-0.2.15.0-aarch64-darwin.tar.gz";
-    hash = "sha256-jGmNKiNhg9ZYX5pC+tlrtzeYLfLouff23komexXKits=";
+    url = "https://github.com/codedownio/rust-notebook-language-server/releases/download/v0.2.16.0/rust-notebook-language-server-0.2.16.0-aarch64-darwin.tar.gz";
+    hash = "sha256-xIwH0Sz+6gaRg9pdqZ8sqWKTiw5Yo7jFFTHhfikevEg=";
   };
   # HASHES_END
 }.${stdenv.hostPlatform.system}

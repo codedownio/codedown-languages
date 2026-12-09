@@ -16,7 +16,7 @@ let
       repo = "cpp-notebook-language-server";
       rev = "v${version}";
       # SOURCE_HASH: rewritten by ./cnls-update.sh, which looks for this comment.
-      hash = "sha256-qwZKOM0YCceq91qRhMTM/GVKd+UNomnx0EFf4NAwcfw=";
+      hash = "sha256-v7oSXHeSEU2QRWrS4A1RXXP/LBMJtTFUOru7eLEFRN4=";
     };
 
     sourceRoot = "${src.name}/cpp-cell-parser";

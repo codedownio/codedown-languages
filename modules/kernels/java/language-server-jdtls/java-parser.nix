@@ -16,7 +16,7 @@ stdenvNoCC.mkDerivation rec {
     repo = "java-notebook-language-server";
     rev = "v${version}";
     # SOURCE_HASH: rewritten by ./jnls-update.sh, which looks for this comment.
-    hash = "sha256-QCShNIx5vyazdgiNogXmaw6ay3EUA74RvqRUHGPYt38=";
+    hash = "sha256-hdp3j5bwm/bFI+GjXBrfsDmR5lbF4RHWbbjuba35j4Y=";
   };
 
   sourceRoot = "${src.name}/java-parser/src";
