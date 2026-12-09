@@ -1,14 +1,19 @@
-{ callPackage
-, gnused
+{ gnused
 , lib
 , linkFarm
+, nix
 , nodejs
-, packages
 , runCommand
 , sqlite
 , stdenv
 , writeShellScript
 , writeText
+
+# Either the package set to index...
+, packages ? null
+# ...or a Nixpkgs to index while building, as { path, system, allowUnfree, allowInsecure }.
+# Walking all of Nixpkgs takes minutes and gigabytes, which this keeps out of evaluation.
+, nixpkgs ? null
 
 , attrPrefix ? ""
 
@@ -17,32 +22,57 @@
 }:
 
 let
-  common = callPackage ../../kernels/common.nix {};
+  entriesFiles = {
+    entries = ./entries.nix;
+    chooseMeta = ../../../nix/choose-meta.nix;
+    lexicographyVersionNumber = ../../../nix/lexicography-version-number.nix;
+  };
 
-  chooseMeta = callPackage ../../../nix/choose-meta.nix {};
+  walk = import entriesFiles.entries {
+    inherit lib;
+    chooseMeta = import entriesFiles.chooseMeta { inherit lib; };
+    lexicographyVersionNumber' = import entriesFiles.lexicographyVersionNumber { inherit lib; };
+  } {
+    inherit packages attrPrefix packageMustBeDerivation packageMustHaveName;
+  };
 
-  numVersionComponents = 5;
-  componentPadLength = 3;
+  # Icons stay out: they'd land in the build's scratch store, not in this output's closure
+  nixpkgsWalkExpr = writeText "nixpkgs-index-entries.nix" ''
+    let
+      pkgs = import ${nixpkgs.path} {
+        system = "${nixpkgs.system}";
+        config = {
+          allowUnfree = ${lib.boolToString nixpkgs.allowUnfree};
+        } // (if ${lib.boolToString nixpkgs.allowInsecure} then { allowInsecurePredicate = _: true; } else {});
+      };
+      inherit (pkgs) lib;
+      walk = import ${entriesFiles.entries} {
+        inherit lib;
+        chooseMeta = import ${entriesFiles.chooseMeta} { inherit lib; };
+        lexicographyVersionNumber' = import ${entriesFiles.lexicographyVersionNumber} { inherit lib; };
+      } {
+        packages = pkgs;
+        attrPrefix = "${attrPrefix}";
+        packageMustBeDerivation = ${lib.boolToString packageMustBeDerivation};
+        packageMustHaveName = ${lib.boolToString packageMustHaveName};
+      };
+    in
+      map (e: e // { meta = removeAttrs e.meta ["icon" "icon_monochrome"]; }) walk.entries
+  '';
 
-  safeEval' = default: e: let
-    evaluated = builtins.tryEval e;
-  in
-    if evaluated.success then evaluated.value else default;
+  json = if nixpkgs == null
+    then writeText "packages-index-yaml.json" (lib.generators.toJSON {} walk.entries)
+    else runCommand "packages-index.json" { nativeBuildInputs = [nix]; } ''
+      export HOME=$TMPDIR NIX_STATE_DIR=$TMPDIR/state NIX_CONF_DIR=$TMPDIR/conf
 
-  filteredPackages = with lib; filterAttrs (_name: value: safeEval' false (
-    (!packageMustBeDerivation || isDerivation value)
-    &&
-    (!packageMustHaveName || ((value.meta.name or "") != ""))
-    &&
-    ((lib.generators.toJSON {} (chooseMeta value)) != "") # Test never fails, is just used to catch exceptions
-  )) packages;
+      # The walk is silent for minutes at a time
+      (while sleep 60; do echo "Still indexing Nixpkgs..."; done) &
 
-  json = writeText "packages-index-yaml.json" (lib.generators.toJSON {} (lib.mapAttrsToList (k: v: {
-    attr = attrPrefix + k;
-    name = v.meta.name or "";
-    version = common.lexicographyVersionNumber' numVersionComponents componentPadLength (v.meta.version or "");
-    meta = chooseMeta v;
-  }) filteredPackages));
+      nix-instantiate --eval --strict --json \
+        --store "$TMPDIR/store" \
+        --option allow-import-from-derivation false \
+        ${nixpkgsWalkExpr} > $out
+    '';
 
 in
 
@@ -65,7 +95,8 @@ rec {
   '';
 
   allIcons = let
-    uniquePaths = lib.concatLists (lib.mapAttrsToList (_k: v: [(v.meta.icon or null) (v.meta.iconMonochrome or null)]) filteredPackages);
+    uniquePaths = lib.optionals (nixpkgs == null)
+      (lib.concatLists (lib.mapAttrsToList (_k: v: [(v.meta.icon or null) (v.meta.iconMonochrome or null)]) walk.filteredPackages));
   in
     linkFarm "all-searcher-icons" (map (path: {
       name = builtins.hashString "md5" (toString path);
