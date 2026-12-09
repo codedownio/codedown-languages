@@ -24,83 +24,83 @@ let
       # HASHES_START
       "ghc94-x86_64-linux" = prebuilt "ghc94-x86_64-linux" (fetchzip {
         url = mkUrl "ghc94" "x86_64-linux";
-        sha256 = "sha256-6gwk7X37XZslxk2NccnjHkEW8q2NJnlZcanhhKU3x58=";
+        sha256 = "sha256-YQabf/boxD1JsluP9GcMwMLcgDSnIhoPa6sRm7sqdjQ=";
       });
       "ghc96-x86_64-linux" = prebuilt "ghc96-x86_64-linux" (fetchzip {
         url = mkUrl "ghc96" "x86_64-linux";
-        sha256 = "sha256-YwVyc+beLwWLmck+mj52Y3FozNytSFjTJwf3k4LMadU=";
+        sha256 = "sha256-cjJYEaRYSbtB0hw7477CeN/WpcBcfX5rZMBttllRGCw=";
       });
       "ghc98-x86_64-linux" = prebuilt "ghc98-x86_64-linux" (fetchzip {
         url = mkUrl "ghc98" "x86_64-linux";
-        sha256 = "sha256-L92sqyzDzopCEFoBlVPqlIcWRhiwYbbXvSj+qRhmnfU=";
+        sha256 = "sha256-SUm8uZTiMoLK+fL6Cns0pQs2ViNSpcm+VMx+clSNuoc=";
       });
       "ghc910-x86_64-linux" = prebuilt "ghc910-x86_64-linux" (fetchzip {
         url = mkUrl "ghc910" "x86_64-linux";
-        sha256 = "sha256-ZweEyc3HF40wdGDcuRAUIOsOPm3Dv0YEqeeqzeJir/I=";
+        sha256 = "sha256-E3MPoSPhyx4Onj671nfAHugFXd6NrFYZlQu+53N8Txc=";
       });
       "ghc912-x86_64-linux" = prebuilt "ghc912-x86_64-linux" (fetchzip {
         url = mkUrl "ghc912" "x86_64-linux";
-        sha256 = "sha256-EFvREB1pM3ZZCulnBu7MhQhCiPLJyEotP5otRYeQ6ds=";
+        sha256 = "sha256-xfFhhOuSzuc52NTzsvcnsqbEzBJTnSRf592p8jbuSag=";
       });
       "ghc94-aarch64-linux" = prebuilt "ghc94-aarch64-linux" (fetchzip {
         url = mkUrl "ghc94" "aarch64-linux";
-        sha256 = "sha256-udYz3w9esdWTiitTjJCM/zXKdP3eeFYKaozLbS01Cu8=";
+        sha256 = "sha256-ASuc2Nmm/lEygE+xVJnphAvCqF27QQ5qmx8tIs6Z6zU=";
       });
       "ghc96-aarch64-linux" = prebuilt "ghc96-aarch64-linux" (fetchzip {
         url = mkUrl "ghc96" "aarch64-linux";
-        sha256 = "sha256-5cKswwapIHhwTc80kD72SN47QkdBGZYS2cQyjDRaPnc=";
+        sha256 = "sha256-LMrwVextKJer8qNrqnv5KaV5r23dd6qwescxPb+qH8Y=";
       });
       "ghc98-aarch64-linux" = prebuilt "ghc98-aarch64-linux" (fetchzip {
         url = mkUrl "ghc98" "aarch64-linux";
-        sha256 = "sha256-AVsBQJgcOhQIkjKJghYOy4Y4Nn8FwPbAaM1vqJgrb6o=";
+        sha256 = "sha256-v3c7rEHfjluN8owe34fMCXtqqYO+eIj3cLsIXWkvpvU=";
       });
       "ghc910-aarch64-linux" = prebuilt "ghc910-aarch64-linux" (fetchzip {
         url = mkUrl "ghc910" "aarch64-linux";
-        sha256 = "sha256-OTSLca0oKNEXaiselxjS28RrwiVAqthk9PKKfqTRPag=";
+        sha256 = "sha256-xXyu+RUA1rN17zAPi8FpIhoYKA6gGg0gpGr9n1OloWI=";
       });
       "ghc912-aarch64-linux" = prebuilt "ghc912-aarch64-linux" (fetchzip {
         url = mkUrl "ghc912" "aarch64-linux";
-        sha256 = "sha256-tJvEO78Rj9ConajuYYHEStJ59g7q4tExqEPn2B/22t8=";
+        sha256 = "sha256-v2WGMuc42Ay8Mxg+9QHqy3YuWY2mevtot5ysJiHH2cU=";
       });
       "ghc94-x86_64-darwin" = prebuilt "ghc94-x86_64-darwin" (fetchzip {
         url = mkUrl "ghc94" "x86_64-darwin";
-        sha256 = "sha256-4nxkrDUDyhQ2q8QFO5blW543rPCEhc583dauVWCYcTI=";
+        sha256 = "sha256-VNxeMvJcjv/DdBQsh/RKRwrghZNUa7d12KKXdG+5iKE=";
       });
       "ghc96-x86_64-darwin" = prebuilt "ghc96-x86_64-darwin" (fetchzip {
         url = mkUrl "ghc96" "x86_64-darwin";
-        sha256 = "sha256-p5/8tOzRRkxVrJDmw2DLj9dNyTNLNiGZNVHqHMmyZS4=";
+        sha256 = "sha256-8/xfXHjg6ZEo3AOKa+494tj513COIxWNVKioxm6URmY=";
       });
       "ghc98-x86_64-darwin" = prebuilt "ghc98-x86_64-darwin" (fetchzip {
         url = mkUrl "ghc98" "x86_64-darwin";
-        sha256 = "sha256-D8dYPNq9o4g1AaKihS+ajKFTX9GqolqJ0hIkVTYilhc=";
+        sha256 = "sha256-gSY9qgert1i4sv7A2rwGUZZ4dIRuAstRHfBQGytIsWc=";
       });
       "ghc910-x86_64-darwin" = prebuilt "ghc910-x86_64-darwin" (fetchzip {
         url = mkUrl "ghc910" "x86_64-darwin";
-        sha256 = "sha256-Cgcsb0S447dYsJVn78HYzbnt0tzqTPerf3iy4MJ2ZSU=";
+        sha256 = "sha256-k3WpQNjglFXgrRXnU2rXKSREFtn5Qf2udKvJGl9ZyGA=";
       });
       "ghc912-x86_64-darwin" = prebuilt "ghc912-x86_64-darwin" (fetchzip {
         url = mkUrl "ghc912" "x86_64-darwin";
-        sha256 = "sha256-4rtJtpGp8PqhhrxVvexE4IbG/l2vEXsr7K9c2tsaf44=";
+        sha256 = "sha256-w0l6Gq+ogaZX/813mN2PHmgT/5PlCTuiC4H+Igl0cPI=";
       });
       "ghc94-aarch64-darwin" = prebuilt "ghc94-aarch64-darwin" (fetchzip {
         url = mkUrl "ghc94" "aarch64-darwin";
-        sha256 = "sha256-fPYIpmJevjyfizkG7xMSEcG+PleboomPtZUSug7ph6w=";
+        sha256 = "sha256-bOO70Oo/jN7Io2ORpR1sQz4lvW+7ksYKqt/YUxjYq8s=";
       });
       "ghc96-aarch64-darwin" = prebuilt "ghc96-aarch64-darwin" (fetchzip {
         url = mkUrl "ghc96" "aarch64-darwin";
-        sha256 = "sha256-G4inhLXgmzI8kix3fruhWuIFym2yVD54q9EfUXu2uUg=";
+        sha256 = "sha256-HFpRC0VwDN1dOEaWNpKfwKkG7+/8EF0NMXsy7F4YIxQ=";
       });
       "ghc98-aarch64-darwin" = prebuilt "ghc98-aarch64-darwin" (fetchzip {
         url = mkUrl "ghc98" "aarch64-darwin";
-        sha256 = "sha256-Ip8lkMjGuWx7DuxISpU683EykaYWQ7nCdwvRhw2QgSs=";
+        sha256 = "sha256-9g+yM6pvwXWa+695hTvY06FamBLuikXSJIM3RMT2IQQ=";
       });
       "ghc910-aarch64-darwin" = prebuilt "ghc910-aarch64-darwin" (fetchzip {
         url = mkUrl "ghc910" "aarch64-darwin";
-        sha256 = "sha256-60jNI+teV5fnBoZSZcVSoZK/DSLY0sXnN44skON54wU=";
+        sha256 = "sha256-uIB4vYdEcpHMd1mVmL351B9tEqTjnrY+p2rLCx4i7XY=";
       });
       "ghc912-aarch64-darwin" = prebuilt "ghc912-aarch64-darwin" (fetchzip {
         url = mkUrl "ghc912" "aarch64-darwin";
-        sha256 = "sha256-rfU+qh2Cl6cMMFjULeoMHNknSuFk5gY30GM0TbILHeE=";
+        sha256 = "sha256-hwABaNh3LvY3j9eOlNO6Lv+rP1Tid1cR+o67du3/1XI=";
       });
       # HASHES_END
     };
