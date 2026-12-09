@@ -65,8 +65,10 @@ let
     else runCommand "packages-index.json" { nativeBuildInputs = [nix]; } ''
       export HOME=$TMPDIR NIX_STATE_DIR=$TMPDIR/state NIX_CONF_DIR=$TMPDIR/conf
 
-      # The walk is silent for minutes at a time
-      (while sleep 60; do echo "Still indexing Nixpkgs..."; done) &
+      # The walk is silent for minutes at a time. Stop the loop on exit, or on Darwin
+      # the build doesn't finish until it closes its output.
+      (while sleep 60 </dev/null >/dev/null 2>&1; do echo "Still indexing Nixpkgs..."; done) &
+      trap "kill $!" EXIT
 
       nix-instantiate --eval --strict --json \
         --store "$TMPDIR/store" \
