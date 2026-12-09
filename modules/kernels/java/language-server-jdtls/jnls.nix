@@ -7,28 +7,28 @@
 {
   # HASHES_START
   "aarch64-linux" = fetchzip {
-    name = "java-notebook-language-server-0.1.7.0";
+    name = "java-notebook-language-server-0.1.8.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.7.0/java-notebook-language-server-0.1.7.0-aarch64-linux.tar.gz";
-    hash = "sha256-chkpPHNFJ7rs7vE706n7QocxXAedpLvbbtFeO9vgNtk=";
+    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.8.0/java-notebook-language-server-0.1.8.0-aarch64-linux.tar.gz";
+    hash = "sha256-KRpkHc2kraAFtRZHFzm09Hfu7058lc7MYUZeSvED1xY=";
   };
   "x86_64-linux" = fetchzip {
-    name = "java-notebook-language-server-0.1.7.0";
+    name = "java-notebook-language-server-0.1.8.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.7.0/java-notebook-language-server-0.1.7.0-x86_64-linux.tar.gz";
-    hash = "sha256-RqNHUEX4dcw0ogPFEFzglqDvB8OuoK2WasbzMdIkLg4=";
+    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.8.0/java-notebook-language-server-0.1.8.0-x86_64-linux.tar.gz";
+    hash = "sha256-rxR/lDW3VVpOmA89y9qpRX0qg33Jr1mcGiPVU5pewv0=";
   };
   "x86_64-darwin" = fetchzip {
-    name = "java-notebook-language-server-0.1.7.0";
+    name = "java-notebook-language-server-0.1.8.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.7.0/java-notebook-language-server-0.1.7.0-x86_64-darwin.tar.gz";
-    hash = "sha256-vK2CGheVsP0+0szgjzKYY4vUG1U1XY3PE35397zZCJU=";
+    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.8.0/java-notebook-language-server-0.1.8.0-x86_64-darwin.tar.gz";
+    hash = "sha256-G//BpYSlERmfQ8bkaOuLy7KEXhZczaJaRU0fhW9A1HA=";
   };
   "aarch64-darwin" = fetchzip {
-    name = "java-notebook-language-server-0.1.7.0";
+    name = "java-notebook-language-server-0.1.8.0";
     stripRoot = false;
-    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.7.0/java-notebook-language-server-0.1.7.0-aarch64-darwin.tar.gz";
-    hash = "sha256-5dHxi0w2596fGWG5mqrWuKFyYzAHVdd64F90RSZPSMY=";
+    url = "https://github.com/codedownio/java-notebook-language-server/releases/download/v0.1.8.0/java-notebook-language-server-0.1.8.0-aarch64-darwin.tar.gz";
+    hash = "sha256-BAJ+CPHpmfzZRHZ/mI72JNMfTk+HHwJU7tkKoaqSbZY=";
   };
   # HASHES_END
 }.${stdenv.hostPlatform.system}
