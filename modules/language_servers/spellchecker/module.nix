@@ -1,70 +1,66 @@
-{ config, lib, ... }:
+{ config, options, lib, nixosOptionsToSettingsSchema, ... }:
 
 with lib;
 
 let
   pkgsToUse = config.pkgs;
 
-  cfg = config.environment.spellchecker;
-
-  # These options used to live under language-servers.spellchecker, back when the spellchecker
-  # was a package you added to the environment. Keep the old paths working.
-  renamed = path: mkRenamedOptionModule (["language-servers" "spellchecker"] ++ path) (["environment" "spellchecker"] ++ path);
+  cfg = config.language-servers.spellchecker;
 
 in
 
 {
-  imports = [
-    (renamed ["enable"])
-    (renamed ["markdown" "enable"])
-    (renamed ["typst" "enable"])
-    (renamed ["typst" "checkLineComments"])
-    (renamed ["typst" "checkBlockComments"])
-  ];
-
   options = {
-    environment.spellchecker = {
+    language-servers.spellchecker = {
       enable = mkOption {
         type = types.bool;
-        title = "Spellchecker";
-        description = "Check spelling in Markdown and Typst.";
-        default = true;
+        title = "Enable spellchecker";
+        description = "Enable the spellchecker language server(s).";
+        default = false;
         visible = false;
       };
 
       markdown.enable = mkOption {
         type = types.bool;
-        title = "Spellcheck Markdown";
-        description = "Check spelling in Markdown files and notebooks (.md, .ipynb).";
+        title = "Check Markdown";
+        description = "Include the Markdown spellchecker (.md, .ipynb).";
         default = true;
       };
 
       typst.enable = mkOption {
         type = types.bool;
-        title = "Spellcheck Typst";
-        description = "Check spelling in Typst files (.typ).";
+        title = "Check Typst";
+        description = "Include the Typst spellchecker (.typ).";
         default = true;
       };
 
       typst.checkLineComments = mkOption {
         type = types.bool;
-        title = "Include line comments";
-        description = "Also check the prose inside Typst line comments (// ...).";
+        title = "Check Typst line comments";
+        description = "Spellcheck the prose inside Typst line comments (// ...).";
         default = false;
       };
 
       typst.checkBlockComments = mkOption {
         type = types.bool;
-        title = "Include block comments";
-        description = "Also check the prose inside Typst block comments (/* ... */).";
+        title = "Check Typst block comments";
+        description = "Spellcheck the prose inside Typst block comments (/* ... */).";
         default = false;
       };
     };
   };
 
+  # One built package "spellchecker" that bundles both the markdown and typst servers as equals
+  # (markdown-spellchecker + typst-spellchecker). The bundle is what environments track as
+  # language-servers.spellchecker, so hydration keys line up; enabling it gives both servers.
   config = mkIf cfg.enable {
     builtLanguageServers.spellchecker =
       let
+        # Schema over the whole spellchecker subtree so both "Check Markdown" and the Typst options show up.
+        # componentsToDrop = 2 keeps the nested keys distinct (markdown.enable, typst.enable, ...) and
+        # avoids the empty loc that the top-level `enable` produces at drop 3.
+        spellcheckerSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.language-servers.spellchecker;
+
         markdown = pkgsToUse.callPackage ../markdown-spellcheck-lsp {};
         typst = pkgsToUse.callPackage ../typst-spellcheck-lsp {
           settings = cfg.typst;
@@ -79,6 +75,8 @@ in
           meta = markdown.meta;
           passthru = {
             languageServerNames = concatMap (p: p.languageServerNames) parts;
+            settings = cfg;
+            settingsSchema = spellcheckerSchema;
           };
         };
   };

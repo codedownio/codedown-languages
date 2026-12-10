@@ -35,6 +35,8 @@ contents:
   has_debugger = contents.meta.hasDebugger;
 }) // (lib.optionalAttrs (lib.hasAttrByPath ["meta" "lessCommon"] contents) {
   less_common = contents.meta.lessCommon;
+}) // (lib.optionalAttrs (lib.hasAttrByPath ["meta" "boilerplate"] contents) {
+  inherit (contents.meta) boilerplate;
 }) // (lib.optionalAttrs (lib.hasAttrByPath ["meta" "mainProgram"] contents) {
   main_program = contents.meta.mainProgram;
 }) // (lib.optionalAttrs (lib.hasAttrByPath ["meta" "iconMonochrome"] contents) {

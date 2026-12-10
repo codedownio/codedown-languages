@@ -10,9 +10,11 @@ import TestLib.LSP
 import TestLib.NixEnvironmentContext
 
 
--- The grammar checker is on by default, so an environment with nothing in it has it.
 otherConfig :: [Text]
-otherConfig = []
+otherConfig = [
+  "language-servers.harper.enable = true;"
+  , "language-servers.spellchecker.enable = true;"
+  ]
 
 tests :: TopSpec
 tests = describe "Grammar checker" $ introduceNixEnvironment [] otherConfig "Grammar checker env" $ introduceJustBubblewrap $ do

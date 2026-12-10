@@ -20,6 +20,7 @@
   ghc96 = import ./sample_environments/ghc96.nix args;
   ghc98 = import ./sample_environments/ghc98.nix args;
   go = import ./sample_environments/go.nix args;
+  harper = import ./sample_environments/harper.nix args;
   java = import ./sample_environments/java.nix args;
   javascript = import ./sample_environments/javascript.nix args;
   lean4 = import ./sample_environments/lean4.nix args;
@@ -34,7 +35,6 @@
   shells-fish = import ./sample_environments/shells-fish.nix args;
   shells-zsh = import ./sample_environments/shells-zsh.nix args;
   spellchecker = import ./sample_environments/spellchecker.nix args;
-  spellchecker-legacy = import ./sample_environments/spellchecker-legacy.nix args;
   typescript = import ./sample_environments/typescript.nix args;
 } // pkgsStable.lib.optionalAttrs (pkgsStable.stdenv.targetPlatform.system != "aarch64-linux") {
   # Disable these in aarch 64 builds; see

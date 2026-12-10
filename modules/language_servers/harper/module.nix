@@ -3,20 +3,21 @@
 with lib;
 
 let
-  cfg = config.environment.grammarChecker;
+  cfg = config.language-servers.harper;
 
-  spellchecker = config.environment.spellchecker;
+  spellchecker = config.language-servers.spellchecker;
 
 in
 
 {
   options = {
-    environment.grammarChecker = {
+    language-servers.harper = {
       enable = mkOption {
         type = types.bool;
-        title = "Grammar checker";
-        description = "Check grammar in Markdown and Typst with Harper.";
-        default = true;
+        title = "Enable Harper";
+        description = "Enable the Harper grammar checker.";
+        default = false;
+        visible = false;
       };
     };
   };

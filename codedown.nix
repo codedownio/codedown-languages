@@ -16,6 +16,9 @@ let
 in
 
 rec {
+  spellchecker = callPackage ./modules/language_servers/markdown-spellcheck-lsp {};
+  grammarChecker = callPackage ./modules/language_servers/harper {};
+
   testing = {
     builds-forever = callPackage ./modules/testing/builds-forever/default.nix {};
     builder-uid = callPackage ./modules/testing/builder-uid/default.nix {};
@@ -51,6 +54,10 @@ rec {
       (lib.mapAttrs' (n: v: lib.nameValuePair ("kernels." + n) v) everythingEnv.config.builtKernels)
       // (lib.mapAttrs' (n: v: lib.nameValuePair ("exporters." + n) v) everythingEnv.config.builtExporters)
       // (lib.mapAttrs' (n: v: lib.nameValuePair n v) everythingEnv.config.packages)
+      // {
+        "language-servers.spellchecker" = spellchecker;
+        "language-servers.harper" = grammarChecker;
+      }
     ;
   };
 
