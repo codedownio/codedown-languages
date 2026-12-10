@@ -119,5 +119,6 @@ deriveJSON toSnake2 ''NixPackage
 
 data NixHydrationResult = NixHydrationResult {
   nixHydrationResultPackages :: Map Text NixPackage
+  , nixHydrationResultLanguageServers :: Map Text NixMeta
   }
 deriveJSON toSnake3 ''NixHydrationResult

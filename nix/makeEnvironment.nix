@@ -137,6 +137,8 @@ symlinkJoin {
         // (mapAttrs' (n: v: nameValuePair n (mkPackageUiMetadata v)) evaluated.config.packages)
       ;
 
+      language_servers = mapAttrs (_: chooseMeta) builtLanguageServers;
+
       # Schema for the channel-level "environment.*" settings, keyed relative to the environment
       # submodule (e.g. "spellchecker.enable"). The language servers in builtLanguageServers are
       # controlled from here, rather than being listed as packages above.

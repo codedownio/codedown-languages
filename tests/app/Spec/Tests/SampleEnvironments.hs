@@ -9,6 +9,7 @@ import Control.Monad.Logger
 import Data.Aeson as A
 import qualified Data.List as L
 import qualified Data.Map as M
+import Data.Maybe
 import Data.String.Interpolate
 import Data.Text as T
 import qualified Data.Yaml as Yaml
@@ -47,6 +48,11 @@ tests = describe "Sample environments" $ introduceBootstrapNixpkgs $ introduceJu
             info [i|packages: #{A.encode nixHydrationResultPackages}|]
 
             forM_ (M.toList nixHydrationResultPackages) (\(n, v) -> validatePackage envRoot n v)
+
+            builtIcons <- builtIconPaths envRoot
+            let uiIcons = L.concatMap packageIcons (M.elems nixHydrationResultPackages)
+                       <> L.concatMap metaIcons (M.elems nixHydrationResultLanguageServers)
+            L.filter (`notElem` uiIcons) builtIcons `shouldBe` []
 
         it "Has well-formed language server configs" $ do
           let name = T.dropEnd 4 (T.pack file) -- Drop the .nix suffix
@@ -110,6 +116,19 @@ validatePackage envRoot attr (NixPackage {nixPackageMeta=(NixMeta {..}), ..}) = 
 
   shouldBeJust nixMetaIcon
   shouldBeJust nixMetaIconMonochrome
+
+builtIconPaths :: MonadIO m => FilePath -> m [Text]
+builtIconPaths envRoot = do
+  let iconsDir = envRoot </> "lib" </> "codedown" </> "icons"
+  doesDirectoryExist iconsDir >>= \case
+    False -> return []
+    True -> listDirectory iconsDir >>= mapM (fmap T.pack . canonicalizePath . (iconsDir </>))
+
+packageIcons :: NixPackage -> [Text]
+packageIcons (NixPackage {..}) = metaIcons nixPackageMeta <> L.concatMap packageIcons (fromMaybe [] nixPackagePackages)
+
+metaIcons :: NixMeta -> [Text]
+metaIcons (NixMeta {..}) = catMaybes [nixMetaIcon, nixMetaIconMonochrome]
 
 fileList :: [String]
 fileList = $(getFileListRelativeToRoot "sample_environments")
