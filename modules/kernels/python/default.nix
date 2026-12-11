@@ -41,6 +41,8 @@ let
 
   # Packages a package needs at runtime without declaring them
   companionPackages = {
+    # plotly's mime type renderer refuses to run without nbformat, but plotly doesn't depend on it:
+    # https://github.com/plotly/plotly.py/issues/4512
     # https://github.com/plotly/plotly.py/blob/1a2065a6ac1eabf8c3125bcb735fbc04d7cd8441/plotly/io/_renderers.py#L414-L417
     plotly = ["nbformat"];
   };
