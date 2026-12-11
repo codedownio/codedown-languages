@@ -13,8 +13,8 @@
 let
   common = callPackage ../../kernels/common.nix {};
 
-  icon = ../markdown-spellcheck-lsp/pen-alt.png;
-  iconMonochrome = ../markdown-spellcheck-lsp/pen-alt.svg;
+  icon = ./harper-64x64.png;
+  iconMonochrome = ./harper-monochrome.svg;
 
   # Harper picks its parser from the document's language ID, so Markdown and Typst get one
   # entry each rather than one entry covering both extensions.

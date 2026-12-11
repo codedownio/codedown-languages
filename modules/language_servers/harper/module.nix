@@ -1,12 +1,10 @@
-{ config, lib, ... }:
+{ config, options, lib, nixosOptionsToSettingsSchema, ... }:
 
 with lib;
 
 let
   cfg = config.language-servers.harper;
-
   spellchecker = config.language-servers.spellchecker;
-
 in
 
 {
@@ -23,9 +21,14 @@ in
   };
 
   config = mkIf cfg.enable {
-    builtLanguageServers.harper = config.pkgs.callPackage ./. {
+    builtLanguageServers.harper = (config.pkgs.callPackage ./. {
       spellCheckMarkdown = !(spellchecker.enable && spellchecker.markdown.enable);
       spellCheckTypst = !(spellchecker.enable && spellchecker.typst.enable);
-    };
+    }).overrideAttrs (old: {
+      passthru = old.passthru // {
+        settings = cfg;
+        settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.language-servers.harper;
+      };
+    });
   };
 }

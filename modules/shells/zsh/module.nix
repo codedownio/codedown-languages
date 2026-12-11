@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, options, lib, nixosOptionsToSettingsSchema, ... }:
 
 with lib;
 
@@ -9,19 +9,26 @@ with lib;
         type = types.bool;
         default = false;
         description = "Enable the ZSH shell.";
+        visible = false;
       };
 
       powerline = mkOption {
         type = types.bool;
         default = false;
         description = "Enable Powerline in the ZSH shell.";
+        visible = false;
       };
     };
   };
 
   config = mkIf config.shells.zsh.enable {
     packages = {
-      "shells.zsh" = config.pkgs.callPackage ./. {};
+      "shells.zsh" = (config.pkgs.callPackage ./. {}).overrideAttrs (old: {
+        passthru = (old.passthru or {}) // {
+          settings = config.shells.zsh;
+          settingsSchema = nixosOptionsToSettingsSchema { componentsToDrop = 2; } options.shells.zsh;
+        };
+      });
     };
   };
 }

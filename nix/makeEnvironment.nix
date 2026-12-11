@@ -23,17 +23,20 @@ let
   # Nixpkgs-channel overlay makeEnvironment only (see nix/nixpkgs-overlay.nix), not here.
   # nixosOptionsToSettingsSchema = callPackage ./nixos-options-to-settings-schema.nix {};
 
-  builtExporters = evaluated.config.builtExporters;
-  builtKernels = mapAttrs (_: kernel:
-    kernel.overrideAttrs (old: {
-      passthru = old.passthru // {
-        name = "kernels." + kernel.name;
-
-        settings = removeNonDefaultSettings kernel.settingsSchema kernel.settings;
-        settingsSchema = mapAttrs (_: v: removeAttrs v ["loc"]) kernel.settingsSchema;
+  withNonDefaultSettings = pkg: extraPassthru:
+    if pkg ? settingsSchema
+    then pkg.overrideAttrs (old: {
+      passthru = old.passthru // extraPassthru // {
+        settings = removeNonDefaultSettings pkg.settingsSchema pkg.settings;
+        settingsSchema = mapAttrs (_: v: removeAttrs v ["loc"]) pkg.settingsSchema;
       };
-    })) evaluated.config.builtKernels;
-  builtLanguageServers = evaluated.config.builtLanguageServers;
+    })
+    else pkg;
+
+  builtExporters = mapAttrs (_: x: withNonDefaultSettings x {}) evaluated.config.builtExporters;
+  builtKernels = mapAttrs (_: kernel: withNonDefaultSettings kernel { name = "kernels." + kernel.name; }) evaluated.config.builtKernels;
+  builtLanguageServers = mapAttrs (_: x: withNonDefaultSettings x {}) evaluated.config.builtLanguageServers;
+  packages = mapAttrs (_: x: withNonDefaultSettings x {}) evaluated.config.packages;
 
   exporters = concatMap (exporter: exporter.meta.exporterInfos) (attrValues builtExporters);
 
@@ -137,7 +140,7 @@ symlinkJoin {
         (mapAttrs' (n: v: nameValuePair "exporters.${n}" (mkPackageUiMetadata v)) builtExporters)
         // (mapAttrs' (n: v: nameValuePair "kernels.${n}" (mkPackageUiMetadata v)) builtKernels)
         // (mapAttrs' (n: v: nameValuePair "language-servers.${n}" (mkPackageUiMetadata v)) builtLanguageServers)
-        // (mapAttrs' (n: v: nameValuePair n (mkPackageUiMetadata v)) evaluated.config.packages)
+        // (mapAttrs' (n: v: nameValuePair n (mkPackageUiMetadata v)) packages)
       ;
 
       # No channel-level environment settings are exposed here yet (they currently live only on the
