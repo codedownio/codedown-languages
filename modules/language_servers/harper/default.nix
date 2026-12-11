@@ -50,7 +50,7 @@ let
     inherit icon iconMonochrome;
     displayName = "Harper ${harper.version}";
     category = "Language servers";
-    boilerplate = true;
+    hidden = true;
   };
 
 in
