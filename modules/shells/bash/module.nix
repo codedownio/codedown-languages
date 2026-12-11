@@ -7,6 +7,7 @@ with lib;
     shells.bash = {
       enable = mkOption {
         type = types.bool;
+        title = "Enable Bash shell";
         default = false;
         description = "Enable the Bash shell.";
         visible = false;
