@@ -175,7 +175,8 @@ pypyKernelSpec = NixKernelSpec {
   , nixKernelExtraConfig = Just [[i|python3Package = "pypy3"|]]
   }
 
--- plotly's narwhals dependency is only in the binary cache for python3, so we only test python3 here
+-- plotly's narwhals dependency is only in the binary cache for python3, 
+-- so we only test plotly with python3
 extraPackages :: Text -> [NameAndSettings]
 extraPackages "python3" = [nameOnly "plotly"]
 extraPackages _ = []
