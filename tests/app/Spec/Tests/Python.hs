@@ -38,6 +38,10 @@ tests' (kernelName, pythonPackage) = introduceNixEnvironment [kernelSpec kernelN
   testKernelStdout "python3" [i|print("hi")|] "hi\n"
   testKernelStdout "python3" [i|print(42)|] "42\n"
   testKernelStdout' "python3" [i|import scipy|] Nothing
+  when (pythonPackage == "python3") $
+    testKernelSucceeds "python3" [__i|import plotly.graph_objects as go
+                                      go.Figure().show()
+                                     |]
 
   VariableInspector.tests "python3"
 
@@ -171,12 +175,18 @@ pypyKernelSpec = NixKernelSpec {
   , nixKernelExtraConfig = Just [[i|python3Package = "pypy3"|]]
   }
 
+-- plotly's narwhals dependency is only in the binary cache for python3, 
+-- so we only test plotly with python3
+extraPackages :: Text -> [NameAndSettings]
+extraPackages "python3" = [nameOnly "plotly"]
+extraPackages _ = []
+
 kernelSpec :: Text -> Text -> NixKernelSpec
 kernelSpec kernelName pythonPackage = NixKernelSpec {
   nixKernelName = kernelName
   , nixKernelChannel = "codedown"
   , nixKernelDisplayName = Just "Python"
-  , nixKernelPackages = [nameOnly "scipy"]
+  , nixKernelPackages = nameOnly "scipy" : extraPackages pythonPackage
   , nixKernelMeta = Nothing
   , nixKernelIcon = Nothing
   , nixKernelExtraConfig = Just [
