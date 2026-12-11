@@ -40,8 +40,8 @@ tests' (kernelName, pythonPackage) = introduceNixEnvironment [kernelSpec kernelN
   testKernelStdout' "python3" [i|import scipy|] Nothing
   when (pythonPackage == "python3") $
     testKernelSucceeds "python3" [__i|import plotly.graph_objects as go
-                                     go.Figure().show()
-                                    |]
+                                      go.Figure().show()
+                                     |]
 
   VariableInspector.tests "python3"
 
@@ -175,7 +175,7 @@ pypyKernelSpec = NixKernelSpec {
   , nixKernelExtraConfig = Just [[i|python3Package = "pypy3"|]]
   }
 
--- plotly needs narwhals, which the binary cache doesn't have for every Python
+-- plotly's narwhals dependency is only in the binary cache for python3
 extraPackages :: Text -> [NameAndSettings]
 extraPackages "python3" = [nameOnly "plotly"]
 extraPackages _ = []

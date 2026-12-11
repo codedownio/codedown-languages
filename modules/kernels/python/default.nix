@@ -41,7 +41,7 @@ let
 
   # Packages a package needs at runtime without declaring them
   companionPackages = {
-    # fig.show() checks for nbformat before emitting the plotly mime type
+    # https://github.com/plotly/plotly.py/blob/1a2065a6ac1eabf8c3125bcb735fbc04d7cd8441/plotly/io/_renderers.py#L414-L417
     plotly = ["nbformat"];
   };
 
