@@ -19,7 +19,9 @@ let
   evaluated = (callPackage ./evaluate-config.nix { inherit pkgsStable; }) config;
   # evaluated = (callPackage ./evaluate-config.nix { inherit pkgsStable pkgsMaster; }) config;
   removeNonDefaultSettings = callPackage ./remove-non-default-settings.nix {};
-  nixosOptionsToSettingsSchema = callPackage ./nixos-options-to-settings-schema.nix {};
+  # Only used for the channel-level environment settings_schema, which is currently exposed on the
+  # Nixpkgs-channel overlay makeEnvironment only (see nix/nixpkgs-overlay.nix), not here.
+  # nixosOptionsToSettingsSchema = callPackage ./nixos-options-to-settings-schema.nix {};
 
   builtExporters = evaluated.config.builtExporters;
   builtKernels = mapAttrs (_: kernel:
@@ -134,15 +136,15 @@ symlinkJoin {
       packages =
         (mapAttrs' (n: v: nameValuePair "exporters.${n}" (mkPackageUiMetadata v)) builtExporters)
         // (mapAttrs' (n: v: nameValuePair "kernels.${n}" (mkPackageUiMetadata v)) builtKernels)
+        // (mapAttrs' (n: v: nameValuePair "language-servers.${n}" (mkPackageUiMetadata v)) builtLanguageServers)
         // (mapAttrs' (n: v: nameValuePair n (mkPackageUiMetadata v)) evaluated.config.packages)
       ;
 
-      # Schema for the channel-level "environment.*" settings, keyed relative to the environment
-      # submodule (e.g. "spellchecker.enable"). The language servers in builtLanguageServers are
-      # controlled from here, rather than being listed as packages above.
-      # environment.extraNix stays hidden for now; it's only exposed on the Nixpkgs-channel overlay
-      # makeEnvironment (see nix/nixpkgs-overlay.nix).
-      settings_schema = nixosOptionsToSettingsSchema { componentsToDrop = 1; } (removeAttrs evaluated.options.environment ["extraNix"]);
+      # No channel-level environment settings are exposed here yet (they currently live only on the
+      # Nixpkgs-channel overlay makeEnvironment; see nix/nixpkgs-overlay.nix). Leave the field present
+      # but empty so the shape is stable and we can populate it later.
+      settings_schema = {};
+      # settings_schema = nixosOptionsToSettingsSchema { componentsToDrop = 1; } evaluated.options.environment;
     };
 
     ui_metadata_yaml = writeText "ui-metadata.yaml" (lib.generators.toYAML {} ui_metadata);

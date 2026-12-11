@@ -67,6 +67,7 @@ let
     iconMonochrome = ./pen-alt.svg;
     displayName = "Spellchecker ${version}";
     category = "Language servers";
+    hidden = true;
   };
 
 in
