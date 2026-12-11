@@ -39,6 +39,12 @@ let
     else pkg
   ) packageOptionsBase;
 
+  # Packages a package needs at runtime without declaring them
+  companionPackages = {
+    # fig.show() checks for nbformat before emitting the plotly mime type
+    plotly = ["nbformat"];
+  };
+
   resolvePackage = p:
     let
       pname = common.packageName p;
@@ -47,7 +53,8 @@ let
       extraPkgs = lib.concatMap (extra:
         basePkg.optional-dependencies.${extra} or []
       ) extras;
-    in [basePkg] ++ extraPkgs;
+      companionPkgs = map (n: builtins.getAttr n packageOptionsBase) (companionPackages.${pname} or []);
+    in [basePkg] ++ extraPkgs ++ companionPkgs;
 
   allPackages =
     [packageOptionsBase.ipykernel packageOptionsBase.ipywidgets packageOptionsBase.debugpy]
