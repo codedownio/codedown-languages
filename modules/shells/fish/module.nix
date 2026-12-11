@@ -7,6 +7,7 @@ with lib;
     shells.fish = {
       enable = mkOption {
         type = types.bool;
+        title = "Enable Fish shell";
         default = false;
         description = "Enable the Fish shell.";
         visible = false;

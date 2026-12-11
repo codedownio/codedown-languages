@@ -7,6 +7,7 @@ with lib;
     shells.zsh = {
       enable = mkOption {
         type = types.bool;
+        title = "Enable ZSH shell";
         default = false;
         description = "Enable the ZSH shell.";
         visible = false;
@@ -14,6 +15,7 @@ with lib;
 
       powerline = mkOption {
         type = types.bool;
+        title = "Powerline";
         default = false;
         description = "Enable Powerline in the ZSH shell.";
         visible = false;
