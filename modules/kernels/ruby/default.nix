@@ -36,7 +36,11 @@ let
     inherit ruby kernelName;
   };
 
-  irubyForRuby = iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
+  # Ruby 4.0 dropped ostruct from the default gems; without it ffi-rzmq won't load and iruby
+  # silently falls back to its test adapter, which never receives a message.
+  irubyForRuby = if lib.versionAtLeast (toString ruby.version) "4.0"
+    then bundlerApp { pname = "iruby"; gemdir = ./iruby; exes = ["iruby"]; inherit ruby; }
+    else iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
 
   repls = {
     irb = {
