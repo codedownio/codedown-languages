@@ -28,12 +28,13 @@ let
 
   languageServers =
     []
-    ++ lib.optionals settings.lsp.solargraph.enable [(callPackage ./solargraph.nix {
-      rubyPackages = packageOptions;
-      settings = settings.lsp.solargraph;
-      inherit kernelName;
-    })]
+    ++ lib.optionals settings.lsp.solargraph.enable [solargraph]
   ;
+
+  solargraph = callPackage ./solargraph.nix {
+    settings = settings.lsp.solargraph;
+    inherit ruby kernelName;
+  };
 
   irubyForRuby = iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
 
@@ -74,7 +75,7 @@ symlinkJoin {
     };
     versions = {
       ruby = builtins.toString ruby.version;
-      solargraph = packageOptions.solargraph.version;
+      solargraph = solargraph.version;
       iruby = irubyForRuby.version;
     };
     inherit packageOptions packageSearch;
