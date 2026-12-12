@@ -58,9 +58,9 @@ tests = describe "Sample environments" $ introduceBootstrapNixpkgs $ introduceJu
             let name = T.dropEnd 4 (T.pack file) -- Drop the .nix suffix
 
             envRoot <- testBuildUsingFlake [i|.\#sample_environment_#{name}|]
-            variables <- liftIO (Yaml.decodeFileEither (envRoot </> "lib" </> "codedown" </> "environment.yaml")) >>= \case
-              Left err -> expectationFailure [i|Couldn't decode environment.yaml: #{err}|]
-              Right (environmentInfo :: M.Map Text (M.Map Text Text)) -> pure (M.findWithDefault mempty "variables" environmentInfo)
+            variables <- liftIO (Yaml.decodeFileEither (envRoot </> "lib" </> "codedown" </> "env.yaml")) >>= \case
+              Left err -> expectationFailure [i|Couldn't decode env.yaml: #{err}|]
+              Right (variables :: M.Map Text Text) -> pure variables
             info [i|variables: #{variables}|]
 
             M.member "LANG" variables `shouldBe` True

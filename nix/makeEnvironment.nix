@@ -76,17 +76,16 @@ let
     done
   '';
 
-  # Environment variables for the programs in the environment, in lib/codedown/environment.yaml
+  # Environment variables for the programs in the environment, in lib/codedown/env.yaml
   locale = evaluated.config.environment.locale;
   localeArchive = pkgsStable.glibcLocales.override { allLocales = false; locales = ["${locale}/UTF-8"]; };
-  environmentInfo = {
-    variables = genAttrs ["LANG" "LC_CTYPE" "LC_NUMERIC" "LC_TIME" "LC_COLLATE" "LC_MONETARY" "LC_MESSAGES"
-                          "LC_PAPER" "LC_NAME" "LC_ADDRESS" "LC_TELEPHONE" "LC_MEASUREMENT" "LC_IDENTIFICATION"]
-                         (_: locale)
-                // optionalAttrs (locale != "C.UTF-8") {
-                  LOCALE_ARCHIVE = "${localeArchive}/lib/locale/locale-archive";
-                };
-  };
+  envVariables = genAttrs ["LANG" "LC_CTYPE" "LC_NUMERIC" "LC_TIME" "LC_COLLATE" "LC_MONETARY" "LC_MESSAGES"
+                           "LC_PAPER" "LC_NAME" "LC_ADDRESS" "LC_TELEPHONE" "LC_MEASUREMENT" "LC_IDENTIFICATION"]
+                          (_: locale)
+                 # macOS has its locales built in, and glibc has C.UTF-8 built in
+                 // optionalAttrs (pkgsStable.stdenv.hostPlatform.isLinux && locale != "C.UTF-8") {
+                   LOCALE_ARCHIVE = "${localeArchive}/lib/locale/locale-archive";
+                 };
 
   extraNixCode = evaluated.config.environment.extraNix;
   extraNixDrv =
@@ -125,7 +124,7 @@ symlinkJoin {
     ++ lib.optionals (builtins.length exporters > 0) [(writeTextDir "lib/codedown/exporters.yaml" (lib.generators.toYAML {} exporters))]
     ++ attrValues evaluated.config.packages
     ++ lib.mapAttrsToList linkBinaries evaluated.config.extraBinDirs
-    ++ [(writeTextDir "lib/codedown/environment.yaml" (lib.generators.toYAML {} environmentInfo))]
+    ++ [(writeTextDir "lib/codedown/env.yaml" (lib.generators.toYAML {} envVariables))]
     # environment.variables isn't wired up to anything at runtime yet, so skip the .env file for now.
     # ++ [(writeTextDir "lib/codedown/.env" (lib.generators.toKeyValue {} evaluated.config.environment.variables))]
     ++ extraNixDrv
