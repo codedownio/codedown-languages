@@ -29,6 +29,7 @@ extendedLib.evalModules {
     ../modules/base.nix
 
     ../modules/environment/module.nix
+    ../modules/environment/locale.nix
 
     ../modules/exporters/nbconvert/module.nix
     ../modules/exporters/pandoc/module.nix
