@@ -1471,6 +1471,64 @@ list of string
 
 
 
+## kernels\.javascript\.lsp\.biome\.enable
+
+
+
+**Enable Biome language server**
+
+Linting and formatting\. It provides no completions or hovers, so pair it with another language server\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## kernels\.javascript\.lsp\.biome\.configuration
+
+
+
+**Biome configuration (biome\.json)**
+
+
+
+*Type:*
+string (json)
+
+
+
+*Default:*
+
+```nix
+''
+  {
+    "formatter": {
+      "indentStyle": "space",
+      "indentWidth": 2
+    },
+    "linter": {
+      "rules": {
+        "correctness": {
+          "noUnusedVariables": "off"
+        }
+      }
+    }
+  }
+''
+```
+
+
+
 ## kernels\.javascript\.lsp\.typescript-language-server\.enable
 
 
@@ -2269,8 +2327,6 @@ false
 
 ## kernels\.python3\.lsp\.pyrefly\.typeCheckingMode
 
-
-
 **Pyrefly type checking mode**
 
 How strict Pyrefly is\. “auto” migrates a mypy or Pyright config found in the project, and otherwise uses “basic”\. A pyrefly\.toml or a \[tool\.pyrefly] section in pyproject\.toml takes precedence\.
@@ -2335,6 +2391,8 @@ attribute set of (one of “none”, “information”, “warning”, “error�
 
 
 ## kernels\.python3\.lsp\.pyright\.disableLanguageServices
+
+
 
 **Disable Pyright’s language services**
 
@@ -2933,6 +2991,64 @@ list of string
   "ts"
   "tsx"
 ]
+```
+
+
+
+## kernels\.typescript\.lsp\.biome\.enable
+
+
+
+**Enable Biome language server**
+
+Linting and formatting\. It provides no completions or hovers, so pair it with another language server\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+## kernels\.typescript\.lsp\.biome\.configuration
+
+
+
+**Biome configuration (biome\.json)**
+
+
+
+*Type:*
+string (json)
+
+
+
+*Default:*
+
+```nix
+''
+  {
+    "formatter": {
+      "indentStyle": "space",
+      "indentWidth": 2
+    },
+    "linter": {
+      "rules": {
+        "correctness": {
+          "noUnusedVariables": "off"
+        }
+      }
+    }
+  }
+''
 ```
 
 

@@ -6,6 +6,7 @@ codedown.makeEnvironment {
   name = "javascript";
 
   kernels.javascript.enable = true;
+  kernels.javascript.lsp.biome.enable = true;
   kernels.javascript.packages = [
     "d3"
     "jsdom"

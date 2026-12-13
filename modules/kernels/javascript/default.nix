@@ -78,6 +78,10 @@ let
       inherit attrs kernelName nodeModules isTypescript icon iconMonochrome;
       settings = settings.lsp.typescript-language-server;
     })]
+    ++ optionals settings.lsp.biome.enable [(callPackage ./language_server_biome/config.nix {
+      inherit attrs kernelName isTypescript;
+      settings = settings.lsp.biome;
+    })]
   ;
 
 in

@@ -59,6 +59,17 @@ in
         type = types.bool;
         default = false;
       };
+      lsp.biome.enable = mkOption {
+        title = "Enable Biome language server";
+        description = "Linting and formatting. It provides no completions or hovers, so pair it with another language server.";
+        type = types.bool;
+        default = false;
+      };
+      lsp.biome.configuration = mkOption {
+        title = "Biome configuration (biome.json)";
+        type = types.codeMirrorLines "json";
+        default = builtins.readFile ../javascript/language_server_biome/biome.json;
+      };
     };
   };
 
