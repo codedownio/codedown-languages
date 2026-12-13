@@ -47,6 +47,7 @@ kernelSpec = NixKernelSpec {
   , nixKernelIcon = Nothing
   , nixKernelExtraConfig = Just [
       "lsp.typescript-language-server.enable = true"
+      , "lsp.biome.enable = true"
       ]
   }
 
