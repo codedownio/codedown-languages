@@ -394,7 +394,6 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
 
   cb notebook (relativeToOuterRunDir "out.ipynb") (relativeToOuterRunDir outFile) (relativeToOuterRunDir errFile)
 
--- | The variables the environment sets for its programs, from its lib/codedown/env.yaml.
 readEnvVariables :: (MonadIO m, MonadThrow m) => FilePath -> m [(String, String)]
 readEnvVariables nixEnv = liftIO (Yaml.decodeFileEither path) >>= \case
   Left err -> expectationFailure [i|Couldn't decode #{path}: #{err}|]
