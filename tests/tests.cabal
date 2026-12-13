@@ -84,6 +84,7 @@ library
     , unliftio-core
     , uri-encode
     , vector
+    , yaml
   default-language: Haskell2010
 
 executable tests
@@ -104,13 +105,13 @@ executable tests
       Spec.Tests.Cpp.LSP.Hovers
       Spec.Tests.Exporters
       Spec.Tests.Go
-      Spec.Tests.GrammarChecker
       Spec.Tests.Go.Common
       Spec.Tests.Go.LSP
       Spec.Tests.Go.LSP.Completion
       Spec.Tests.Go.LSP.Diagnostics
       Spec.Tests.Go.LSP.Formatting
       Spec.Tests.Go.LSP.Hovers
+      Spec.Tests.GrammarChecker
       Spec.Tests.Haskell
       Spec.Tests.Haskell.Common
       Spec.Tests.Haskell.Info

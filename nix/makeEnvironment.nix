@@ -19,9 +19,7 @@ let
   evaluated = (callPackage ./evaluate-config.nix { inherit pkgsStable; }) config;
   # evaluated = (callPackage ./evaluate-config.nix { inherit pkgsStable pkgsMaster; }) config;
   removeNonDefaultSettings = callPackage ./remove-non-default-settings.nix {};
-  # Only used for the channel-level environment settings_schema, which is currently exposed on the
-  # Nixpkgs-channel overlay makeEnvironment only (see nix/nixpkgs-overlay.nix), not here.
-  # nixosOptionsToSettingsSchema = callPackage ./nixos-options-to-settings-schema.nix {};
+  nixosOptionsToSettingsSchema = callPackage ./nixos-options-to-settings-schema.nix {};
 
   withNonDefaultSettings = pkg: extraPassthru:
     if pkg ? settingsSchema
@@ -78,6 +76,17 @@ let
     done
   '';
 
+  # Environment variables for the programs in the environment, in lib/codedown/env.yaml
+  locale = evaluated.config.environment.locale;
+  localeArchive = pkgsStable.glibcLocales.override { allLocales = false; locales = ["${locale}/UTF-8"]; };
+  envVariables = genAttrs ["LANG" "LC_CTYPE" "LC_NUMERIC" "LC_TIME" "LC_COLLATE" "LC_MONETARY" "LC_MESSAGES"
+                           "LC_PAPER" "LC_NAME" "LC_ADDRESS" "LC_TELEPHONE" "LC_MEASUREMENT" "LC_IDENTIFICATION"]
+                          (_: locale)
+                 # macOS has its locales built in, and glibc has C.UTF-8 built in
+                 // optionalAttrs (pkgsStable.stdenv.hostPlatform.isLinux && locale != "C.UTF-8") {
+                   LOCALE_ARCHIVE = "${localeArchive}/lib/locale/locale-archive";
+                 };
+
   extraNixCode = evaluated.config.environment.extraNix;
   extraNixDrv =
     if extraNixCode == "" then []
@@ -115,6 +124,7 @@ symlinkJoin {
     ++ lib.optionals (builtins.length exporters > 0) [(writeTextDir "lib/codedown/exporters.yaml" (lib.generators.toYAML {} exporters))]
     ++ attrValues evaluated.config.packages
     ++ lib.mapAttrsToList linkBinaries evaluated.config.extraBinDirs
+    ++ [(writeTextDir "lib/codedown/env.yaml" (lib.generators.toYAML {} envVariables))]
     # environment.variables isn't wired up to anything at runtime yet, so skip the .env file for now.
     # ++ [(writeTextDir "lib/codedown/.env" (lib.generators.toKeyValue {} evaluated.config.environment.variables))]
     ++ extraNixDrv
@@ -143,11 +153,9 @@ symlinkJoin {
         // (mapAttrs' (n: v: nameValuePair n (mkPackageUiMetadata v)) packages)
       ;
 
-      # No channel-level environment settings are exposed here yet (they currently live only on the
-      # Nixpkgs-channel overlay makeEnvironment; see nix/nixpkgs-overlay.nix). Leave the field present
-      # but empty so the shape is stable and we can populate it later.
-      settings_schema = {};
-      # settings_schema = nixosOptionsToSettingsSchema { componentsToDrop = 1; } evaluated.options.environment;
+      # Channel-level environment settings. Only the locale for now; extraNix is exposed on the
+      # Nixpkgs channel (see nix/nixpkgs-overlay.nix).
+      settings_schema = nixosOptionsToSettingsSchema { componentsToDrop = 1; } { inherit (evaluated.options.environment) locale; };
     };
 
     ui_metadata_yaml = writeText "ui-metadata.yaml" (lib.generators.toYAML {} ui_metadata);
