@@ -43,6 +43,8 @@ backendTests backend = describe (T.unpack backend) $ introduceNixEnvironment [ke
 
   testKernelStdout "R" [__i|cat("hi")|] "hi"
   testKernelStdout "R" [__i|print("hi")|] [i|[1] "hi"\n|]
+  testKernelStdout "R" [__i|cat(Sys.getlocale("LC_COLLATE"), sort(c("b", "B", "a", "A")))|] "en_US.UTF-8 a A b B"
+  testKernelStdout "R" [__i|print("café")|] [i|[1] "café"\n|]
 
   VariableInspector.tests "R"
 

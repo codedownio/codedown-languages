@@ -24,6 +24,7 @@ import Data.Text.IO as T
 import qualified Data.Text.Lazy as TL
 import qualified Data.Text.Lazy.Encoding as TLE
 import qualified Data.Vector as V
+import qualified Data.Yaml as Yaml
 import System.Exit
 import System.FilePath
 import Test.Sandwich as Sandwich
@@ -284,6 +285,7 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
   nixEnv <- getContext nixEnvironment
   let jupyterPath = nixEnv </> "lib" </> "codedown"
   debug [i|Got jupyterPath: #{jupyterPath}|]
+  envVariables <- readEnvVariables nixEnv
 
   -- Get the path to the Jupyter runner in the Nix store
   jr <- getContext jupyterRunner >>= canonicalizePath
@@ -355,7 +357,9 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
                       , "--clearenv"
                       , "--setenv", "HOME", "/home"
                       , "--setenv", "JUPYTER_PATH", jupyterPath
-                      , "--chdir", innerRunDir
+                      ]
+                      <> mconcat [["--setenv", k, v] | (k, v) <- envVariables]
+                      <> ["--chdir", innerRunDir
 
                       , "--ro-bind", binDir, "/bin"
                       , "--setenv", "PATH", "/bin"
@@ -372,10 +376,10 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
     Nothing -> do
       info [i|#{jr} #{T.intercalate " " $ fmap T.pack papermillArgs}|]
       return $ (proc jr papermillArgs) {
-        env = Just [
+        env = Just ([
             ("JUPYTER_PATH", jupyterPath)
             , ("HOME", outerHomeDir)
-            ]
+            ] <> envVariables)
         , cwd = Just outerRunDir
         }
 
@@ -390,6 +394,13 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
 
   cb notebook (relativeToOuterRunDir "out.ipynb") (relativeToOuterRunDir outFile) (relativeToOuterRunDir errFile)
 
+-- | The variables the environment sets for its programs, from its lib/codedown/env.yaml.
+readEnvVariables :: (MonadIO m, MonadThrow m) => FilePath -> m [(String, String)]
+readEnvVariables nixEnv = liftIO (Yaml.decodeFileEither path) >>= \case
+  Left err -> expectationFailure [i|Couldn't decode #{path}: #{err}|]
+  Right (variables :: Map Text Text) -> return [(T.unpack k, T.unpack v) | (k, v) <- M.toList variables]
+  where
+    path = nixEnv </> "lib" </> "codedown" </> "env.yaml"
 
 notebookWithCode :: Text -> Text -> A.Value
 notebookWithCode kernel code = A.object [

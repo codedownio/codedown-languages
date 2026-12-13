@@ -63,6 +63,7 @@ library:
   - unliftio
   - unliftio-core
   - uri-encode
+  - yaml
 
 executables:
   tests:
