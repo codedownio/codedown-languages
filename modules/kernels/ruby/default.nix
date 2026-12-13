@@ -28,14 +28,19 @@ let
 
   languageServers =
     []
-    ++ lib.optionals settings.lsp.solargraph.enable [(callPackage ./solargraph.nix {
-      rubyPackages = packageOptions;
-      settings = settings.lsp.solargraph;
-      inherit kernelName;
-    })]
+    ++ lib.optionals settings.lsp.solargraph.enable [solargraph]
   ;
 
-  irubyForRuby = iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
+  solargraph = callPackage ./solargraph.nix {
+    settings = settings.lsp.solargraph;
+    inherit ruby kernelName;
+  };
+
+  # Ruby 4.0 dropped ostruct from the default gems; without it ffi-rzmq won't load and iruby
+  # silently falls back to its test adapter, which never receives a message.
+  irubyForRuby = if lib.versionAtLeast (toString ruby.version) "4.0"
+    then bundlerApp { pname = "iruby"; gemdir = ./iruby; exes = ["iruby"]; inherit ruby; }
+    else iruby.override { bundlerApp = bundlerApp.override { inherit ruby; }; };
 
   repls = {
     irb = {
@@ -74,7 +79,7 @@ symlinkJoin {
     };
     versions = {
       ruby = builtins.toString ruby.version;
-      solargraph = packageOptions.solargraph.version;
+      solargraph = solargraph.version;
       iruby = irubyForRuby.version;
     };
     inherit packageOptions packageSearch;

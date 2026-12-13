@@ -1,10 +1,11 @@
-{ callPackage
+{ bundlerApp
+, callPackage
 , lib
 , makeWrapper
 , runCommand
 , writeTextDir
 
-, rubyPackages
+, ruby
 , kernelName
 , settings
 }:
@@ -14,7 +15,15 @@ let
 
   languageServerName = "solargraph";
 
-  solargraphRaw = rubyPackages.solargraph;
+  # nixpkgs' 0.57.0 deadlocks on a fresh gem cache and can't run on Ruby 4.0. Regenerate with
+  # `bundle lock` (ruby platform only) and `bundix` in ./solargraph.
+  solargraphRaw = bundlerApp {
+    pname = "solargraph";
+    gemdir = ./solargraph;
+    exes = ["solargraph"];
+    inherit ruby;
+    meta.description = "A Ruby language server";
+  };
 
   solargraph = runCommand "solargraph-${solargraphRaw.version}-wrapped" {
     inherit (solargraphRaw) meta version;
@@ -28,6 +37,7 @@ let
 
   passthru = {
     inherit languageServerName;
+    inherit (solargraph) version;
     formatters = lib.optional settings.formatting "rubocop";
   };
 

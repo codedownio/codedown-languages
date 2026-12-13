@@ -2690,7 +2690,7 @@ true
 
 
 *Type:*
-one of “ruby”, “ruby_3_4”
+one of “ruby”, “ruby_3_4”, “ruby_4_0”
 
 
 
