@@ -76,7 +76,6 @@ let
     done
   '';
 
-  # Environment variables for the programs in the environment, in lib/codedown/env.yaml
   locale = evaluated.config.environment.locale;
   localeArchive = pkgsStable.glibcLocales.override { allLocales = false; locales = ["${locale}/UTF-8"]; };
   envVariables = genAttrs ["LANG" "LC_CTYPE" "LC_NUMERIC" "LC_TIME" "LC_COLLATE" "LC_MONETARY" "LC_MESSAGES"
@@ -125,8 +124,6 @@ symlinkJoin {
     ++ attrValues evaluated.config.packages
     ++ lib.mapAttrsToList linkBinaries evaluated.config.extraBinDirs
     ++ [(writeTextDir "lib/codedown/env.yaml" (lib.generators.toYAML {} envVariables))]
-    # environment.variables isn't wired up to anything at runtime yet, so skip the .env file for now.
-    # ++ [(writeTextDir "lib/codedown/.env" (lib.generators.toKeyValue {} evaluated.config.environment.variables))]
     ++ extraNixDrv
     ++ [allIcons]
   ;
