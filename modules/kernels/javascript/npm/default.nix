@@ -161,6 +161,9 @@ let
           # is inside this tree, so the same trick points the compiler at our node_modules
           # without the derivation having to name its own output path.
           postInstall = ''
+            # https://github.com/yunabe/tslab/issues/97
+            patch -p1 -d $out/node_modules/tslab < ${./tslab-pending-timers.patch}
+
             substituteInPlace $out/node_modules/tslab/dist/converter.js \
               --replace-fail \
                 'typeRoots: getTypeRoots(),' \
