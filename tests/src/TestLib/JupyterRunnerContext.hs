@@ -366,6 +366,7 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
 
                       , "--proc", "/proc"
                       , "--dev", "/dev"
+                      , "--unshare-net"
                       ]
                       <> mconcat [["--ro-bind", x, x] | x <- fmap T.unpack fullClosure]
                       <> ["--"]
