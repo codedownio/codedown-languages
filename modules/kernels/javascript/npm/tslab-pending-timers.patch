@@ -1,0 +1,76 @@
+--- a/dist/converter.js
++++ b/dist/converter.js
+@@ -99,32 +99,30 @@
+     sys.getCurrentDirectory = function () {
+         return cwd;
+     };
+-    let rebuildTimer = null;
++    // Real file watchers can schedule timers between cells (e.g. a watched package.json
++    // changes), so keep every pending timer and run them all at the next rebuild.
++    const pendingTimers = new Set();
+     sys.setTimeout = (callback) => {
+-        // TypeScript compier implements debouncing using a timer.
+-        // It clears a timer when a new change is notified before the timer
+-        // is fired and it starts rebuilding sources.
+-        //
+-        // In this converter, it often happens when notifyUpdateSrc and
+-        // notifyUpdateDecls are called in sequence.
+-        if (rebuildTimer) {
+-            throw new Error("Unexpected pending rebuildTimer");
+-        }
+-        rebuildTimer = {
++        const timer = {
+             callback: () => {
++                pendingTimers.delete(timer);
+                 callback();
+-                rebuildTimer = null;
+             },
+         };
+-        return rebuildTimer;
++        pendingTimers.add(timer);
++        return timer;
+     };
+     sys.clearTimeout = (timeoutId) => {
+-        if (rebuildTimer === timeoutId) {
+-            rebuildTimer = null;
+-            return;
+-        }
+-        throw new Error("clearing unexpected tiemr");
++        pendingTimers.delete(timeoutId);
+     };
++    function runPendingTimers() {
++        if (pendingTimers.size === 0) {
++            throw new Error("rebuildTimer is not set properly");
++        }
++        while (pendingTimers.size > 0) {
++            pendingTimers.values().next().value.callback();
++        }
++    }
+     sys.readFile = function (path, encoding) {
+         if (path === srcFilename) {
+             return srcPrefix + srcContent;
+@@ -600,10 +598,7 @@
+         srcContent = src;
+         notifyUpdateSrc(srcFilename, ts.FileWatcherEventKind.Changed);
+         notifyUpdateDecls(declFilename, ts.FileWatcherEventKind.Changed);
+-        if (!rebuildTimer) {
+-            throw new Error("rebuildTimer is not set properly");
+-        }
+-        rebuildTimer.callback();
++        runPendingTimers();
+         if (builder === oldBuilder && changed) {
+             // TypeScript 3.9 checkes if files are updated internally and recreate
+             // builder only when files are updated. TypeScript 3.6 did not.
+@@ -815,11 +810,8 @@
+         }
+         rootFiles.add(path);
+         watch.updateRootFileNames(Array.from(rootFiles));
+-        if (!rebuildTimer) {
+-            throw new Error("rebuildTimer is not set properly");
+-        }
+         // Note: builder is updated iff content is changed.
+-        rebuildTimer.callback();
++        runPendingTimers();
+         const file = builder.getSourceFile(path);
+         const diags = ts.getPreEmitDiagnostics(builder.getProgram(), file);
+         return convertDiagnostics(diags).diagnostics;
