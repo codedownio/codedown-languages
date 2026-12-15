@@ -3,12 +3,12 @@
 
 module Spec.Tests.Postgres (tests) where
 
+import Control.Monad.IO.Class (MonadIO)
 import Data.Aeson as A
-import Data.Function
 import qualified Data.Map as M
 import Data.String.Interpolate
-import qualified Data.Text as T
 import qualified Data.Vector as V
+import System.FilePath (takeDirectory)
 import Test.Sandwich as Sandwich
 import Test.Sandwich.Contexts.Nix (introduceNixContext, nixpkgsReleaseDefault)
 import Test.Sandwich.Contexts.PostgreSQL
@@ -38,13 +38,11 @@ tests = describe "Postgres tests" $ introduceNixEnvironment [kernelSpec] [] "Pos
   testKernelSearchersBuild "postgres"
   testHasExpectedFields "postgres"
 
-  introduceNixContext nixpkgsReleaseDefault $ introducePostgresViaNix defaultPostgresNixOptions $ introducePostgresData $ do
+  introduceNixContext nixpkgsReleaseDefault $ introducePostgresUnixSocketViaNix defaultPostgresNixOptions $ introducePostgresData $ introduceJupyterRunnerBinds socketDir $ do
     it "selects from test_table" $ do
       PostgresContext {..} <- getContext postgres
-      let connStr = postgresConnString
-                  & T.replace "localhost" "127.0.0.1"
-      info [i|Connection string: #{connStr}|]
-      displayDatasShouldSatisfy "postgres" [__i|-- connection: #{connStr}
+      info [i|Connection string: #{postgresConnString}|]
+      displayDatasShouldSatisfy "postgres" [__i|-- connection: #{postgresConnString}
                                                 SELECT * FROM test_table
                                                |] $ \case
         [M.lookup (MimeType "text/plain") -> Just x] ->
@@ -57,6 +55,11 @@ tests = describe "Postgres tests" $ introduceNixEnvironment [kernelSpec] [] "Pos
             ]))
 
         v -> expectationFailure [i|Expected single map with text/plain. Got: #{v}|]
+
+socketDir :: (HasLabel context "postgres" PostgresContext, MonadIO m) => ExampleT context m [FilePath]
+socketDir = getContext postgres >>= \case
+  PostgresContext {postgresAddress = NetworkAddressUnix path} -> return [takeDirectory path]
+  _ -> return []
 
 main :: IO ()
 main = jupyterMain tests

@@ -57,9 +57,15 @@ nixEnvironment :: Label "nixEnvironment" FilePath
 nixEnvironment = Label
 type HasNixEnvironment context = HasLabel context "nixEnvironment" FilePath
 
-jupyterRunner :: Label "jupyterRunner" FilePath
+data JupyterRunner = JupyterRunner {
+  jupyterRunnerPath :: FilePath
+  -- | Host paths to bind into the bwrap sandbox
+  , jupyterRunnerBinds :: [FilePath]
+  }
+
+jupyterRunner :: Label "jupyterRunner" JupyterRunner
 jupyterRunner = Label
-type HasJupyterRunner context = HasLabel context "jupyterRunner" FilePath
+type HasJupyterRunner context = HasLabel context "jupyterRunner" JupyterRunner
 
 maybeBubblewrap :: Label "maybeBubblewrap" (Maybe FilePath)
 maybeBubblewrap = Label
