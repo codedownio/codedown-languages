@@ -23,6 +23,7 @@ let
     harperSettings = {
       linters.SpellCheck = spellCheck;
       linters.SplitWords = spellCheck;
+      linters.UseTitleCase = false;
       userDictPath = ".codedown/harper/dictionary.txt";
       fileDictPath = ".codedown/harper/file-dictionaries/";
       ignoredLintsPath = ".codedown/harper/ignored-lints/";
