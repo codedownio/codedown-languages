@@ -38,7 +38,7 @@ import UnliftIO.Process
 
 introduceJupyterRunner :: (
   HasBaseContext context, MonadIO m, MonadMask m, MonadUnliftIO m, MonadBaseControl IO m
-  ) => SpecFree (LabelValue "jupyterRunner" FilePath :> context) m () -> SpecFree context m ()
+  ) => SpecFree (LabelValue "jupyterRunner" JupyterRunner :> context) m () -> SpecFree context m ()
 introduceJupyterRunner = introduceWith [i|Jupyter runner|] jupyterRunner $ \action -> do
   rootDir <- findFirstParentMatching (\x -> doesPathExist (x </> ".git"))
 
@@ -47,7 +47,17 @@ introduceJupyterRunner = introduceWith [i|Jupyter runner|] jupyterRunner $ \acti
 
   let cp = ((proc "nix" ["build", ".#jupyter-runner", "-o", runnerPath]) { cwd = Just rootDir })
   createProcessWithLogging cp >>= waitForProcess . fst >>= (`shouldBe` ExitSuccess)
-  void $ action runnerPath
+  void $ action (JupyterRunner runnerPath [])
+
+introduceJupyterRunnerBinds :: (
+  HasJupyterRunner context, MonadIO m
+  ) => ExampleT context m [FilePath] -> SpecFree (LabelValue "jupyterRunner" JupyterRunner :> context) m () -> SpecFree context m ()
+introduceJupyterRunnerBinds getBinds = introduce [i|Jupyter runner binds|] jupyterRunner alloc (const $ return ())
+  where
+    alloc = do
+      runner <- getContext jupyterRunner
+      binds <- getBinds
+      return $ runner { jupyterRunnerBinds = jupyterRunnerBinds runner <> binds }
 
 introduceBootstrapNixpkgs :: (
   HasBaseContext context, MonadIO m, MonadMask m, MonadUnliftIO m, MonadBaseControl IO m
@@ -288,7 +298,8 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
   envVariables <- readEnvVariables nixEnv
 
   -- Get the path to the Jupyter runner in the Nix store
-  jr <- getContext jupyterRunner >>= canonicalizePath
+  JupyterRunner {..} <- getContext jupyterRunner
+  jr <- canonicalizePath jupyterRunnerPath
   debug [i|Got jupyterRunner: #{jr}|]
 
   maybeBwrap <- getContext maybeBubblewrap
@@ -369,6 +380,7 @@ runKernelCode' expectedExitCode startTimeout kernel code cb = do
                       , "--unshare-net"
                       ]
                       <> mconcat [["--ro-bind", x, x] | x <- fmap T.unpack fullClosure]
+                      <> mconcat [["--bind", x, x] | x <- jupyterRunnerBinds]
                       <> ["--"]
                       <> (jr : papermillArgs)
 
