@@ -29,6 +29,9 @@ tests = describe "Grammar checker" $ introduceNixEnvironment [] otherConfig "Gra
   testDiagnosticsLabel "Doesn't duplicate the spellchecker" "harper-markdown" "test.md" LanguageKind_Markdown "This is wierd text.\n" $ \diagnostics ->
     assertDiagnosticRanges diagnostics []
 
+  testDiagnosticsLabel "Doesn't ask for title case headings" "harper-markdown" "test.md" LanguageKind_Markdown "# A heading in sentence case\n\nSome text.\n" $ \diagnostics ->
+    assertDiagnosticRanges diagnostics []
+
 code :: Text
 code = "This is an test of the the checker.\n"
 
