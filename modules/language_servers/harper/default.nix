@@ -2,6 +2,7 @@
 , lib
 
 , harper
+, hunspellDicts
 
 # Leave Harper's own spelling rules off when the hunspell spellchecker is also running,
 # so a misspelled word isn't flagged twice. SplitWords counts: it flags unknown words that
@@ -12,6 +13,9 @@
 
 let
   common = callPackage ../../kernels/common.nix {};
+
+  # Shares the spellchecker's extra words (Typst, LaTeX, ...), so Harper doesn't flag them either
+  dictionary = callPackage ../spellchecker/dictionary.nix { inherit hunspellDicts; };
 
   icon = ./harper-64x64.png;
   iconMonochrome = ./harper-monochrome.svg;
@@ -26,6 +30,10 @@ let
       linters.UseTitleCase = false;
       userDictPath = ".codedown/harper/dictionary.txt";
       fileDictPath = ".codedown/harper/file-dictionaries/";
+      # Harper merges the workspace dictionary with the user and file ones. We don't otherwise use it, so
+      # point it at the read-only default word list. (Its "Add to workspace dictionary" action will fail;
+      # the user dictionary above is the one to add words to.)
+      workspaceDictPath = "${dictionary}/words.txt";
       ignoredLintsPath = ".codedown/harper/ignored-lints/";
     };
   in {

@@ -18,6 +18,8 @@
 let
   common = callPackage ../../kernels/common.nix {};
 
+  dictionary = callPackage ../spellchecker/dictionary.nix { inherit hunspellDicts; };
+
   nodejs = nodejs-slim;
 
   # nodehun's native build fails on Darwin under newer Apple clang; patch it.
@@ -83,8 +85,8 @@ in
   notebook_suffix = ".spellchecker";
   args = [
     "${contents}/bin/markdown-spellcheck-lsp"
-    "--affix-file" "${hunspellDicts.en-us}/share/hunspell/en_US.aff"
-    "--dic-file" "${hunspellDicts.en-us}/share/hunspell/en_US.dic"
+    "--affix-file" "${dictionary}/en_US.aff"
+    "--dic-file" "${dictionary}/en_US.dic"
     "--personal-dic-file" ".codedown/personal-dictionary.dat"
     # "--log-level" "4"
     "--stdio"
