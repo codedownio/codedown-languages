@@ -1,0 +1,78 @@
+# Extra words accepted by the hunspell spellcheckers, merged into en_US.dic at build time.
+# One word per line; lines starting with # are ignored. Hunspell case rules apply: a lowercase
+# entry also matches its Titlecase and ALLCAPS forms, while a mixed-case entry (e.g. LaTeX)
+# only matches exactly as written (plus ALLCAPS).
+
+# CodeDown
+CodeDown
+
+# Typesetting
+Typst
+LaTeX
+BibTeX
+XeLaTeX
+LuaLaTeX
+pdfLaTeX
+TikZ
+KaTeX
+MathJax
+Pandoc
+nbconvert
+
+# Jupyter
+Jupyter
+JupyterLab
+IPython
+ipynb
+REPL
+
+# Languages, tools, and libraries
+NixOS
+NumPy
+SciPy
+Matplotlib
+Plotly
+GHC
+Coq
+Rocq
+Mathlib
+rustup
+TypeScript
+Deno
+Postgres
+zsh
+Golang
+GitLab
+VSCode
+LSP
+hunspell
+conda
+npm
+webpack
+
+# File formats
+JSON
+YAML
+TOML
+CSV
+UTF
+
+# Programming vocabulary
+APIs
+async
+config
+dataframe
+dataframes
+DataFrame
+enum
+enums
+localhost
+namespace
+namespaces
+stderr
+stdin
+stdout
+struct
+structs
+subdirectory
+symlink
