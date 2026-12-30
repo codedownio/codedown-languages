@@ -132,15 +132,13 @@ symlinkJoin {
       inherit icon iconMonochrome;
 
       # Live Preview first (when tinymist is enabled) so it's the leading Typst option.
-      exporterInfos = lib.optionals settings.lsp.tinymist.enable (
-        [ typstPreviewExporter ]
+      exporterInfos = lib.optionals settings.lsp.tinymist.enable [ typstPreviewExporter ]
         ++ [
           (mkTypstExporter "PDF (.pdf)" "pdf")
           (mkTypstExporter "PNG (.png)" "png")
           (mkTypstExporter "SVG (.svg)" "svg")
           (mkTypstExporter "HTML (.html)" "html")
-        ]
-      );
+        ];
 
       hasPackages = packageOptions != {};
     };
