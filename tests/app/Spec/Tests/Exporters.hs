@@ -71,6 +71,9 @@ tests = describe "Exporters" $ introduceJustBubblewrap $ do
         testExportServeFileNames "typst-export-server" "input.typ" (LanguageKind_Custom "typst") "Page one\n#pagebreak()\nPage two\n" format [] []
           [[i|input-1.#{format}|], [i|input-2.#{format}|]]
 
+  introduceNixEnvironment [] [typstConfig, "exporters.typst.lsp.tinymist.enable = false;"] [i|Exporters (typst, no tinymist)|] $ do
+    it "codedown-exporter-typst-pdf" $ testExportTypst "codedown-exporter-typst-pdf" "pdf"
+
 
 testTexliveScheme :: Text -> LanguageSpec
 testTexliveScheme scheme = do
